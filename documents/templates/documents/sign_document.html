@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Tandatangan Dokumen - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Tandatangan Dokumen</h1><p class="muted">{{ document.title }} · Versi {{ document.version }}</p></div></div>
+<div class="card form-card">
+    <p>Dengan menandatangani di bawah, anda mengesahkan bahawa anda telah membaca dan bersetuju dengan dokumen <strong>{{ document.title }}</strong>.</p>
+    <p class="muted">Pengesahan ini direkod bersama versi dokumen, alamat IP dan hash fail SHA-256. Ia adalah pengesahan elektronik, bukan tandatangan digital bertauliah.</p>
+    <form method="post">{% csrf_token %}
+        <div class="field"><label>Nama Penuh</label><input type="text" name="signed_name" value="{{ document.employee.full_name }}" required></div>
+        <div class="field"><label><input type="checkbox" name="consent" required> Saya bersetuju dan mengesahkan tandatangan elektronik ini.</label></div>
+        <button class="btn primary" type="submit">Tandatangan</button>
+    </form>
+</div>
+{% endblock %}

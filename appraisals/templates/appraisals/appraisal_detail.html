@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block title %}Penilaian {{ appraisal.employee.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ appraisal.employee.full_name }}</h1><p class="muted">{{ appraisal.cycle.name }} · {{ appraisal.employee.job_title }} · <span class="badge {% if appraisal.status == 'completed' %}approved{% else %}pending{% endif %}">{{ appraisal.get_status_display }}</span></p></div></div>
+{% if appraisal.status == 'completed' and show_manager %}<div class="stats"><div class="stat"><span>Skor Keseluruhan</span><strong>{{ appraisal.overall_score }} / 5</strong></div><div class="stat"><span>Penilaian</span><strong>{{ appraisal.rating }}</strong></div><div class="stat"><span>Cadangan</span><strong>{{ appraisal.get_recommendation_display }}</strong></div><div class="stat"><span>Pengesahan Pekerja</span><strong>{% if appraisal.acknowledged_at %}Disahkan{% else %}Belum{% endif %}</strong></div></div>{% endif %}
+<form method="post">{% csrf_token %}
+<div class="card"><p class="muted">Skala: 1 = Tidak memuaskan, 2 = Perlu penambahbaikan, 3 = Memenuhi jangkaan, 4 = Melebihi jangkaan, 5 = Cemerlang.</p>
+<table><thead><tr><th>Kriteria</th><th>Pemberat</th><th>Kendiri</th>{% if show_manager %}<th>Manager</th>{% endif %}</tr></thead><tbody>
+{% for s in scores %}<tr>
+<td>{{ s.criterion_name }}<br><small>{{ s.description }}</small></td><td>{{ s.weight }}</td>
+<td>{% if can_edit and role == 'self' %}<select name="self_{{ s.pk }}"><option value="">-</option>{% for n in scale %}<option value="{{ n }}" {% if s.self_score == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select><br><input type="text" name="self_comment_{{ s.pk }}" value="{{ s.self_comment }}" placeholder="Komen">{% else %}{{ s.self_score|default:"-" }}{% if s.self_comment %}<br><small>{{ s.self_comment }}</small>{% endif %}{% endif %}</td>
+{% if show_manager %}<td>{% if can_edit and role != 'self' %}<select name="mgr_{{ s.pk }}"><option value="">-</option>{% for n in scale %}<option value="{{ n }}" {% if s.manager_score == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select><br><input type="text" name="mgr_comment_{{ s.pk }}" value="{{ s.manager_comment }}" placeholder="Komen">{% else %}{{ s.manager_score|default:"-" }}{% if s.manager_comment %}<br><small>{{ s.manager_comment }}</small>{% endif %}{% endif %}</td>{% endif %}
+</tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Komen Keseluruhan</h2>
+{% if can_edit and role == 'self' %}<textarea name="overall_comment" rows="3" style="width:100%">{{ appraisal.self_comment }}</textarea>
+{% elif can_edit and role != 'self' %}<p><strong>Komen pekerja:</strong> {{ appraisal.self_comment|default:"-" }}</p><textarea name="overall_comment" rows="3" style="width:100%">{{ appraisal.manager_comment }}</textarea>
+{% else %}<p><strong>Pekerja:</strong> {{ appraisal.self_comment|default:"-" }}</p>{% if show_manager %}<p><strong>Manager:</strong> {{ appraisal.manager_comment|default:"-" }}</p><p><strong>HR:</strong> {{ appraisal.hr_comment|default:"-" }}</p>{% endif %}{% endif %}</div>
+{% if can_edit %}<div class="form-actions"><button class="btn" name="action" value="save" type="submit">Simpan Draf</button><button class="btn primary" name="action" value="submit" type="submit" onclick="return confirm('Hantar penilaian? Anda tidak boleh mengubah selepas ini.')">Hantar</button></div>{% endif %}
+{% if role == 'hr' and appraisal.status == 'hr_review' %}<div class="card"><h2>Semakan HR</h2><p>Skor dikira: <strong>{{ appraisal.overall_score }}</strong> ({{ appraisal.rating }})</p><div class="field"><label>Cadangan</label><select name="recommendation">{% for key, label in recommendations %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div><div class="field"><label>Komen HR</label><textarea name="hr_comment" rows="3">{{ appraisal.hr_comment }}</textarea></div><div class="form-actions"><button class="btn primary" name="action" value="finalize" type="submit">Muktamadkan</button><button class="btn" name="action" value="return" type="submit">Kembalikan kepada Manager</button></div></div>{% endif %}
+{% if role == 'self' and appraisal.status == 'completed' and not appraisal.acknowledged_at %}<div class="form-actions"><button class="btn primary" name="action" value="acknowledge" type="submit">Saya Telah Membaca Keputusan Ini</button></div>{% endif %}
+</form>
+{% endblock %}

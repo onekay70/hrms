@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block title %}Offboarding Saya - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Offboarding Saya</h1><p class="muted">Senarai semak sebelum hari terakhir bekerja</p></div></div>
+{% if case %}
+<div class="card"><p>Hari terakhir: <strong>{{ case.last_working_day }}</strong> · {{ case.progress }}% selesai</p></div>
+<div class="card"><table><thead><tr><th>Tugasan</th><th>Tarikh Akhir</th><th>Status</th><th></th></tr></thead><tbody>
+{% for t in case.tasks.all %}<tr><td>{{ t.title }}</td><td>{{ t.due_date|default:"-" }}</td><td><span class="badge {% if t.status == 'completed' %}approved{% else %}pending{% endif %}">{{ t.get_status_display }}</span></td><td>{% if t.assigned_role == 'employee' and t.status != 'completed' %}<form method="post" action="{% url 'offboarding:my_task_complete' t.pk %}">{% csrf_token %}<button class="link-btn">Tanda Selesai</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card"><p>Tiada offboarding aktif.</p></div>{% endif %}
+{% endblock %}

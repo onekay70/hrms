@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Peranan dan Hak Akses - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Peranan dan Hak Akses</h1><p class="muted">Hanya superuser boleh mengurus halaman ini</p></div><a class="btn" href="{% url 'rbac:user_assign' %}">Tetapkan Peranan Pengguna</a></div>
+<div class="card"><table><thead><tr><th>Peranan</th><th>Tahap</th><th>Modul</th><th>Pengguna</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in roles %}<tr><td><strong>{{ r.name }}</strong>{% if r.is_system %} <small>(sistem)</small>{% endif %}<br><small>{{ r.description }}</small></td><td>{{ r.get_base_level_display }}</td><td>{{ r.perm_count }}</td><td>{{ r.members }}</td><td>{% if r.is_active %}Aktif{% else %}Tidak aktif{% endif %}</td>
+<td><a href="{% url 'rbac:role_edit' r.pk %}">Ubah</a>{% if not r.is_system %} <form method="post" action="{% url 'rbac:role_delete' r.pk %}" style="display:inline" onsubmit="return confirm('Padam peranan ini?')">{% csrf_token %}<button class="link-btn danger">Padam</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card form-card"><h2>Cipta Peranan Baru</h2><form method="post">{% csrf_token %}
+<div class="field"><label>Nama</label><input name="name" required></div>
+<div class="field"><label>Penerangan</label><input name="description"></div>
+<div class="field"><label>Tahap asas</label><select name="base_level">{% for k, v in levels %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select><small>Tahap asas menentukan modul maksimum yang boleh diberikan.</small></div>
+<button class="btn primary" type="submit">Cipta</button></form></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block title %}Import Pukal - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Import Pukal</h1><p class="muted">Muat naik CSV atau Excel (.xlsx). Data disemak dahulu sebelum disimpan.</p></div></div>
+<div class="card"><table><thead><tr><th>Data</th><th></th></tr></thead><tbody>
+{% for t in targets %}<tr><td>{{ t.label }}</td><td>{% if t.available %}<a class="btn primary" href="{% url 'bulkimport:guide' t.key %}">Import</a>{% else %}<small>Model tidak dijumpai dalam projek</small>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Import Terkini</h2><table><thead><tr><th>Tarikh</th><th>Data</th><th>Fail</th><th>Status</th><th></th></tr></thead><tbody>
+{% for j in jobs %}<tr><td>{{ j.created_at|date:"d/m/Y H:i" }}</td><td>{{ j.target }}</td><td>{{ j.filename }}</td><td>{{ j.get_status_display }} {{ j.summary }}</td><td><a href="{% url 'bulkimport:preview' j.pk %}">Buka</a></td></tr>
+{% empty %}<tr><td colspan="5">Tiada.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

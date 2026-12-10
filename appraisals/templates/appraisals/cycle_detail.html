@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}{{ cycle.name }} - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ cycle.name }}</h1><p class="muted">{{ cycle.start_date }} - {{ cycle.end_date }} · {{ cycle.get_status_display }}</p></div><a class="btn" href="{% url 'appraisals:cycle_list' %}">Kembali</a></div>
+<div class="stats">
+    <div class="stat"><span>Penilaian Kendiri</span><strong>{{ counts.self_review }}</strong></div>
+    <div class="stat"><span>Penilaian Manager</span><strong>{{ counts.manager_review }}</strong></div>
+    <div class="stat"><span>Semakan HR</span><strong>{{ counts.hr_review }}</strong></div>
+    <div class="stat"><span>Selesai</span><strong>{{ counts.completed }}</strong></div>
+</div>
+{% if cycle.status == 'draft' %}<div class="card"><p>Kitaran masih draf. Membuka kitaran akan menjana penilaian untuk semua pekerja aktif menggunakan kriteria aktif semasa.</p><form method="post" action="{% url 'appraisals:cycle_open' cycle.pk %}" onsubmit="return confirm('Buka kitaran dan jana penilaian?')">{% csrf_token %}<button class="btn primary" type="submit">Buka Kitaran</button></form></div>{% endif %}
+{% if cycle.status == 'open' %}<div class="card"><form method="post" action="{% url 'appraisals:cycle_close' cycle.pk %}" onsubmit="return confirm('Tutup kitaran? Tiada pengubahan boleh dibuat selepas ini.')">{% csrf_token %}<button class="link-btn danger">Tutup Kitaran</button></form></div>{% endif %}
+<div class="card"><table><thead><tr><th>Pekerja</th><th>Jabatan</th><th>Status</th><th>Skor</th><th>Penilaian</th><th></th></tr></thead><tbody>
+{% for a in appraisals %}<tr><td>{{ a.employee.full_name }}</td><td>{{ a.employee.department.name|default:"-" }}</td><td><span class="badge {% if a.status == 'completed' %}approved{% else %}pending{% endif %}">{{ a.get_status_display }}</span></td><td>{{ a.overall_score|default:"-" }}</td><td>{{ a.rating|default:"-" }}</td><td><a href="{% url 'appraisals:appraisal_review' a.pk %}">Buka</a></td></tr>
+{% empty %}<tr><td colspan="6">Tiada penilaian dijana.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

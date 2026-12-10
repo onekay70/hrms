@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}
+{% block title %}Templat Onboarding - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Templat Onboarding</h1><p class="muted">Senarai semak standard mengikut jawatan atau jabatan</p></div><a class="btn primary" href="{% url 'onboarding:template_add' %}">+ Tambah Templat</a></div>
+<div class="card"><table><thead><tr><th>Nama</th><th>Jawatan</th><th>Jabatan</th><th>Tugasan</th><th>Status</th><th></th></tr></thead><tbody>
+{% for t in templates %}<tr><td>{{ t.name }}</td><td>{{ t.job_title|default:"Semua" }}</td><td>{{ t.department.name|default:"Semua" }}</td><td>{{ t.tasks.count }}</td><td>{% if t.active %}Aktif{% else %}Tidak Aktif{% endif %}</td><td class="actions"><a href="{% url 'onboarding:template_detail' t.pk %}">Urus</a><a href="{% url 'onboarding:template_edit' t.pk %}">Edit</a></td></tr>
+{% empty %}<tr><td colspan="6">Tiada templat.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

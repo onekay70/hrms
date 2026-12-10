@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Onboarding {{ case.employee.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ case.employee.full_name }}</h1><p class="muted">{{ case.employee.job_title }} · Mula {{ case.start_date }} · {{ case.progress }}% selesai</p></div><a class="btn" href="{% url 'onboarding:onboarding_list' %}">Kembali</a></div>
+<div class="card"><table><thead><tr><th>Selesai</th><th>Tugasan</th><th>Kategori</th><th>Untuk</th><th>Tarikh Akhir</th><th>Status</th></tr></thead><tbody>
+{% for t in case.tasks.all %}<tr>
+    <td><form method="post" action="{% url 'onboarding:task_toggle' t.pk %}">{% csrf_token %}<button class="link-btn {% if t.status == 'completed' %}success{% endif %}">{% if t.status == 'completed' %}✓{% else %}Tanda{% endif %}</button></form></td>
+    <td>{{ t.title }}{% if t.description %}<br><small>{{ t.description }}</small>{% endif %}</td>
+    <td>{{ t.get_category_display }}</td><td>{{ t.get_assigned_role_display }}</td><td>{{ t.due_date|default:"-" }}</td>
+    <td><span class="badge {% if t.status == 'completed' %}approved{% else %}pending{% endif %}">{{ t.get_status_display }}</span></td>
+</tr>{% empty %}<tr><td colspan="6">Tiada tugasan.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Tambah Tugasan</h2><form method="post">{% csrf_token %}<input type="hidden" name="add_task" value="1">{% for field in task_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Tambah</button></form></div>
+{% endblock %}

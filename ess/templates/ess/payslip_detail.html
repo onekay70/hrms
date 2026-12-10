@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}Slip Gaji - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Slip Gaji</h1><p class="muted">{{ payroll.month|date:"F Y" }}</p></div><button class="btn" onclick="window.print()">Cetak</button></div>
+<div class="card form-card"><h2>{{ payroll.employee.full_name }}</h2><p class="muted">{{ payroll.employee.emp_no }} · {{ payroll.employee.job_title }}</p><hr style="border:none;border-top:1px solid #e5e7eb;margin:18px 0;"><table>
+<tr><td>Gaji Asas</td><td style="text-align:right">RM {{ payroll.basic_salary|floatformat:2 }}</td></tr>
+<tr><td>Elaun</td><td style="text-align:right">RM {{ payroll.allowance|floatformat:2 }}</td></tr>
+<tr><td>Overtime</td><td style="text-align:right">RM {{ payroll.overtime|floatformat:2 }}</td></tr>
+<tr><td>Bonus / Insentif</td><td style="text-align:right">RM {{ payroll.bonus|floatformat:2 }}</td></tr>
+<tr><td>Claim</td><td style="text-align:right">RM {{ payroll.claim_reimbursement|floatformat:2 }}</td></tr>
+<tr><td><strong>Jumlah Kasar</strong></td><td style="text-align:right"><strong>RM {{ payroll.gross_pay|floatformat:2 }}</strong></td></tr>
+<tr><td>EPF</td><td style="text-align:right">- RM {{ payroll.epf_employee|floatformat:2 }}</td></tr>
+<tr><td>SOCSO</td><td style="text-align:right">- RM {{ payroll.socso_employee|floatformat:2 }}</td></tr>
+<tr><td>EIS</td><td style="text-align:right">- RM {{ payroll.eis_employee|floatformat:2 }}</td></tr>
+<tr><td>PCB</td><td style="text-align:right">- RM {{ payroll.pcb|floatformat:2 }}</td></tr>
+<tr><td>Potongan Lain</td><td style="text-align:right">- RM {{ payroll.other_deduction|floatformat:2 }}</td></tr>
+<tr><td><strong>Gaji Bersih</strong></td><td style="text-align:right"><strong>RM {{ payroll.net_pay|floatformat:2 }}</strong></td></tr>
+</table></div>
+{% endblock %}

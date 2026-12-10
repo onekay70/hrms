@@ -1,0 +1,82 @@
+{% load assets %}{% load notification_tags %}
+<!DOCTYPE html>
+<html lang="ms">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{% block title %}HRMS{% endblock %}</title><link rel="stylesheet" href="{% asset 'core/style.css' %}"></head>
+<body>
+{% if user.is_authenticated %}
+{% with p=request.rbac %}{% unread_count as unread %}
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">HRMS</div>
+        <nav>
+            <details class="nav-group"><summary>Portal</summary><div class="nav-links">
+                <a href="/ess/">Portal Saya</a>
+                <a href="{% url 'notifications:list' %}">Notifikasi{% if unread %} ({{ unread }}){% endif %}</a>
+                <a href="{% url 'payslips:my_list' %}">Slip Gaji Saya</a>
+                <a href="{% url 'leaveplus:my' %}">Cuti Khas</a>
+                {% if p.level == 'employee' %}<a href="/documents/my/">Dokumen Saya</a><a href="/onboarding/my/">Onboarding Saya</a><a href="/offboarding/my/">Offboarding Saya</a>{% endif %}
+                <a href="/appraisals/my/">Penilaian Saya</a>
+                {% if p.appraisal_team_view %}<a href="/appraisals/team/">Penilaian Pasukan</a>{% endif %}
+            </div></details>
+            <details class="nav-group"><summary>HR</summary><div class="nav-links">
+                {% if p.dashboard_view %}<a href="{% url 'dashboard' %}">Dashboard</a>{% endif %}
+                {% if p.employee_list_view %}<a href="{% url 'employee_list' %}">Pekerja</a>{% endif %}
+                {% if p.reports_view %}<a href="{% url 'reports:dashboard' %}">Laporan HR</a>{% endif %}
+                {% if p.departments_view %}<a href="{% url 'department_list' %}">Jabatan</a>{% endif %}
+                {% if p.annual_leave_view %}<a href="{% url 'annual_leave_list' %}">Kelayakan Cuti</a><a href="{% url 'leaveplus:carry_forward' %}">Cuti Bawa Hadapan</a>{% endif %}
+                {% if p.attendance_view %}<a href="{% url 'attendance_list' %}">Kehadiran</a>{% endif %}
+                {% if p.leave_approval_view %}<a href="{% url 'leave_list' %}">Kelulusan Cuti</a><a href="{% url 'leaveplus:approvals' %}">Kelulusan Cuti Khas</a>{% endif %}
+                {% if p.claims_approval_view %}<a href="{% url 'claim_list' %}">Kelulusan Claim</a>{% endif %}
+                {% if p.appraisal_admin_view %}<a href="{% url 'appraisals:cycle_list' %}">Penilaian Prestasi</a>{% endif %}
+                {% if p.onboarding_view %}<a href="{% url 'onboarding:onboarding_list' %}">Onboarding</a><a href="{% url 'onboarding:template_list' %}">Templat Onboarding</a>{% endif %}
+                {% if p.offboarding_view %}<a href="{% url 'offboarding:offboarding_list' %}">Offboarding</a>{% endif %}
+            </div></details>
+            <details class="nav-group"><summary>Payroll</summary><div class="nav-links">
+                {% if p.bonus_view %}<a href="{% url 'bonus_list' %}">Bonus / Insentif</a>{% endif %}
+                {% if p.payroll_view %}<a href="{% url 'payroll_list' %}">Payroll</a>{% endif %}
+                {% if p.payslips_view %}<a href="{% url 'payslips:hr_list' %}">Slip Gaji (HR)</a>{% endif %}
+                {% if p.statutory_view %}<a href="{% url 'statutory:home' %}">Fail Statutori</a>{% endif %}
+                {% if p.bulkimport_view %}<a href="{% url 'bulkimport:index' %}">Import Pukal</a>{% endif %}
+            </div></details>
+            <details class="nav-group"><summary>Dokumen</summary><div class="nav-links">
+                {% if p.documents_view %}
+                <a href="{% url 'documents:document_list' %}">Dokumen</a>
+                <a href="{% url 'documents:expiring_documents' %}">Amaran Luput</a>
+                <a href="{% url 'documents:requirement_list' %}">Dokumen Wajib</a>
+                <a href="{% url 'documents:compliance_list' %}">Pematuhan Dokumen</a>
+                {% endif %}
+            </div></details>
+            <details class="nav-group"><summary>Pentadbiran</summary><div class="nav-links">
+                {% if p.audit_view %}
+                <a href="{% url 'governance:manager_assignments' %}">Manager Jabatan</a>
+                <a href="{% url 'governance:audit_list' %}">Audit Log</a>
+                {% endif %}
+                {% if user.is_superuser %}<a href="{% url 'rbac:role_list' %}">Peranan dan Akses</a>{% endif %}
+                {% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
+            </div></details>
+        </nav>
+        <div class="user-box"><span>{{ user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-btn">Logout</button></form></div>
+    </aside>
+    <main class="main">{% if messages %}{% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}{% endif %}{% block content %}{% endblock %}</main>
+</div>
+{% endwith %}
+<script>
+// Buang kumpulan kosong, buka kumpulan halaman semasa, dan tandakan pautan aktif.
+(function () {
+    var path = (window.location.pathname.replace(/\/+$/, "") || "/");
+    var bestGroup = null, bestLen = -1, bestLink = null;
+    document.querySelectorAll("details.nav-group").forEach(function (group) {
+        if (!group.querySelector("a")) { group.remove(); return; }
+        group.querySelectorAll("a").forEach(function (a) {
+            var href = (a.getAttribute("href") || "").split("?")[0].replace(/\/+$/, "") || "/";
+            var match = href === "/" ? path === "/" : (path === href || path.indexOf(href + "/") === 0);
+            if (match && href.length > bestLen) { bestGroup = group; bestLen = href.length; bestLink = a; }
+        });
+    });
+    if (bestGroup) { bestGroup.open = true; }
+    if (bestLink) { bestLink.classList.add("active"); }
+})();
+</script>
+{% else %}{% block auth_content %}{% endblock %}{% endif %}
+</body>
+</html>

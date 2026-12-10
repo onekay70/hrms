@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}{{ template.name }} - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ template.name }}</h1><p class="muted">{{ template.description|default:"Templat onboarding" }}</p></div><a class="btn" href="{% url 'onboarding:template_list' %}">Kembali</a></div>
+<div class="card"><table><thead><tr><th>#</th><th>Tugasan</th><th>Kategori</th><th>Untuk</th><th>Hari</th><th></th></tr></thead><tbody>
+{% for t in template.tasks.all %}<tr><td>{{ forloop.counter }}</td><td>{{ t.title }}</td><td>{{ t.get_category_display }}</td><td>{{ t.get_assigned_role_display }}</td><td>{{ t.due_days }}</td><td><form method="post" action="{% url 'onboarding:template_task_delete' t.pk %}" onsubmit="return confirm('Padam?')">{% csrf_token %}<button class="link-btn danger">Padam</button></form></td></tr>
+{% empty %}<tr><td colspan="6">Tiada tugasan.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Tambah Tugasan Templat</h2><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Tambah</button></form></div>
+{% endblock %}

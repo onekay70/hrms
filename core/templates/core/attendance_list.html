@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block title %}Kehadiran - HRMS{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div><h1>Kehadiran</h1><p class="muted">Rekod check-in dan check-out untuk {{ today }}</p></div>
+</div>
+<div class="grid-2">
+    <div class="card">
+        <h2>Check-in Pekerja</h2>
+        <form method="post" action="{% url 'attendance_check_in' %}" class="inline-form">
+            {% csrf_token %}
+            {{ form.employee }}
+            <button class="btn primary" type="submit">Check-in</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2>Ringkasan</h2>
+        <p><strong>{{ records.count }}</strong> pekerja telah check-in hari ini.</p>
+    </div>
+</div>
+<div class="card">
+    <h2>Rekod Hari Ini</h2>
+    <table>
+        <thead><tr><th>Pekerja</th><th>Check-in</th><th>Check-out</th><th>Tindakan</th></tr></thead>
+        <tbody>
+        {% for record in records %}
+            <tr>
+                <td>{{ record.employee.full_name }}</td>
+                <td>{{ record.check_in|default:"-" }}</td>
+                <td>{{ record.check_out|default:"-" }}</td>
+                <td>
+                    {% if not record.check_out %}
+                    <form method="post" action="{% url 'attendance_check_out' record.pk %}">{% csrf_token %}<button class="link-btn">Check-out</button></form>
+                    {% else %}<span class="badge approved">Selesai</span>{% endif %}
+                </td>
+            </tr>
+        {% empty %}<tr><td colspan="4">Belum ada rekod hari ini.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

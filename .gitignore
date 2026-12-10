@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Persekitaran maya
+venv/
+.venv/
+env/
+
+# Rahsia dan konfigurasi tempatan
+.env
+.env.*
+*.pem
+*.key
+
+# Pangkalan data
+db.sqlite3
+db.sqlite3-journal
+
+# Fail yang dijana
+staticfiles/
+media/
+*.log
+
+# Sistem dan editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.freebuff/

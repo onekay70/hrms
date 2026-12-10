@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block title %}Peranan Pengguna - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Peranan Pengguna</h1><p class="muted">Superuser sentiasa mempunyai akses penuh dan tidak disenaraikan di sini</p></div><a class="btn" href="{% url 'rbac:role_list' %}">Urus Peranan</a></div>
+<div class="card"><table><thead><tr><th>Pengguna</th><th>Peranan semasa</th><th>Tukar kepada</th></tr></thead><tbody>
+{% for row in users %}<tr><td>{{ row.user.username }}<br><small>{{ row.user.get_full_name }}</small></td>
+<td>{% if row.role %}{{ row.role.name }}{% else %}<small>Ikut kumpulan lama: {{ row.legacy }}</small>{% endif %}</td>
+<td><form method="post" style="display:flex;gap:6px">{% csrf_token %}<input type="hidden" name="user_id" value="{{ row.user.pk }}"><select name="role"><option value="">Ikut kumpulan lama</option>{% for r in roles %}<option value="{{ r.pk }}" {% if row.role and row.role.pk == r.pk %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select><button class="btn" type="submit">Simpan</button></form></td></tr>
+{% empty %}<tr><td colspan="3">Tiada pengguna.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

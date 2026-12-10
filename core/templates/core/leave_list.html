@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% block title %}Cuti - HRMS{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div><h1>Permohonan Cuti</h1><p class="muted">Urus cuti pekerja</p></div>
+    <a class="btn primary" href="{% url 'leave_add' %}">+ Mohon Cuti</a>
+</div>
+<div class="card">
+    <div class="tabs">
+        <a href="{% url 'leave_list' %}" class="{% if not status %}active{% endif %}">Semua</a>
+        <a href="?status=pending" class="{% if status == 'pending' %}active{% endif %}">Menunggu</a>
+        <a href="?status=approved" class="{% if status == 'approved' %}active{% endif %}">Diluluskan</a>
+        <a href="?status=rejected" class="{% if status == 'rejected' %}active{% endif %}">Ditolak</a>
+    </div>
+    <table>
+        <thead><tr><th>Pekerja</th><th>Jenis</th><th>Tarikh</th><th>Hari</th><th>Status</th><th>Tindakan</th></tr></thead>
+        <tbody>
+        {% for leave in leaves %}
+            <tr>
+                <td>{{ leave.employee.full_name }}</td>
+                <td>{{ leave.get_leave_type_display }}</td>
+                <td>{{ leave.start_date }} - {{ leave.end_date }}</td>
+                <td>{{ leave.total_days }}</td>
+                <td><span class="badge {{ leave.status }}">{{ leave.get_status_display }}</span></td>
+                <td class="actions">
+                    {% if leave.status == 'pending' %}
+                    <form method="post" action="{% url 'leave_approve' leave.pk %}">{% csrf_token %}<button class="link-btn success">Lulus</button></form>
+                    <form method="post" action="{% url 'leave_reject' leave.pk %}">{% csrf_token %}<button class="link-btn danger">Tolak</button></form>
+                    {% else %}-{% endif %}
+                </td>
+            </tr>
+        {% empty %}<tr><td colspan="6">Tiada permohonan cuti.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

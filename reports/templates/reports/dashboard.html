@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+{% block title %}Laporan HR - HRMS{% endblock %}
+{% block content %}
+<style>.bar{background:#e5e7eb;border-radius:6px;height:10px;width:100%}.bar>span{display:block;background:#2563eb;height:10px;border-radius:6px}.rowbar td{padding:8px 6px}</style>
+<div class="page-head"><div><h1>Laporan dan Analitik HR</h1><p class="muted">Data untuk tahun {{ year }}</p></div>
+<form method="get" class="inline-form"><select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form></div>
+
+<div class="stats">
+    <div class="stat"><span>Headcount Semasa</span><strong>{{ headcount }}</strong></div>
+    <div class="stat"><span>Dalam Percubaan</span><strong>{{ probation }}</strong></div>
+    <div class="stat"><span>Pekerja Baru {{ year }}</span><strong>{{ joiners }}</strong></div>
+    <div class="stat"><span>Kadar Pusing Ganti</span><strong>{{ turnover.rate }}%</strong></div>
+</div>
+<div class="stats">
+    <div class="stat"><span>Pekerja Keluar {{ year }}</span><strong>{{ turnover.leavers }}</strong></div>
+    <div class="stat"><span>Purata Headcount</span><strong>{{ turnover.average }}</strong></div>
+    <div class="stat"><span>Jumlah Kos Majikan</span><strong>RM {{ total_cost|floatformat:2 }}</strong></div>
+    <div class="stat"><span>Purata Kos Sebulan</span><strong>RM {{ avg_cost|floatformat:2 }}</strong></div>
+</div>
+<p class="muted">Pusing ganti = pekerja keluar dibahagi purata headcount awal dan akhir tahun. Pekerja berstatus Berhenti tanpa rekod offboarding tidak dikira dalam headcount sejarah. Kos majikan = gaji kasar + caruman majikan (EPF, SOCSO, EIS) + claim.</p>
+
+<div class="grid-2">
+<div class="card"><h2>Headcount Ikut Jabatan</h2><table class="rowbar">{% for r in by_department %}<tr><td style="width:35%">{{ r.label }}</td><td><div class="bar"><span style="width:{{ r.pct }}%"></span></div></td><td style="width:40px;text-align:right">{{ r.value }}</td></tr>{% empty %}<tr><td>Tiada data.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Tempoh Perkhidmatan</h2><table class="rowbar">{% for r in tenure %}<tr><td style="width:35%">{{ r.label }}</td><td><div class="bar"><span style="width:{{ r.pct }}%"></span></div></td><td style="width:40px;text-align:right">{{ r.value }}</td></tr>{% endfor %}</table></div>
+</div>
+
+<div class="card"><div class="page-head"><h2>Pergerakan Pekerja Bulanan</h2><a class="btn" href="{% url 'reports:export' 'movement' %}?year={{ year }}">Eksport CSV</a></div>
+<table><thead><tr><th>Bulan</th><th>Pekerja Baru</th><th>Pekerja Keluar</th><th>Headcount Hujung Bulan</th></tr></thead><tbody>
+{% for r in movement %}<tr><td>{{ r.month }}</td><td>{{ r.joiners }}</td><td>{{ r.leavers }}</td><td>{{ r.headcount }}</td></tr>{% empty %}<tr><td colspan="4">Tiada data.</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="card"><h2>Sebab Pekerja Keluar</h2><table class="rowbar">{% for r in turnover.reasons %}<tr><td style="width:35%">{{ r.label }}</td><td><div class="bar"><span style="width:{{ r.pct }}%"></span></div></td><td style="width:40px;text-align:right">{{ r.value }}</td></tr>{% empty %}<tr><td>Tiada pekerja keluar pada tahun ini.</td></tr>{% endfor %}</table></div>
+
+<div class="card"><div class="page-head"><h2>Kos Payroll Bulanan</h2><a class="btn" href="{% url 'reports:export' 'payroll' %}?year={{ year }}">Eksport CSV</a></div>
+<table><thead><tr><th>Bulan</th><th>Pekerja</th><th>Gaji Kasar</th><th>Bonus</th><th>Claim</th><th>Caruman Majikan</th><th>PCB</th><th>Gaji Bersih</th><th>Jumlah Kos</th></tr></thead><tbody>
+{% for r in payroll_rows %}<tr><td>{{ r.month }}</td><td>{{ r.employees }}</td><td>RM {{ r.gross|floatformat:2 }}</td><td>RM {{ r.bonus|floatformat:2 }}</td><td>RM {{ r.claims|floatformat:2 }}</td><td>RM {{ r.employer|floatformat:2 }}</td><td>RM {{ r.pcb|floatformat:2 }}</td><td>RM {{ r.net|floatformat:2 }}</td><td><strong>RM {{ r.total_cost|floatformat:2 }}</strong></td></tr>{% empty %}<tr><td colspan="9">Tiada rekod payroll untuk tahun ini.</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="grid-2">
+<div class="card"><h2>Kos Ikut Jabatan (RM)</h2><table class="rowbar">{% for r in cost_by_department %}<tr><td style="width:35%">{{ r.label }}</td><td><div class="bar"><span style="width:{{ r.pct }}%"></span></div></td><td style="width:110px;text-align:right">{{ r.value|floatformat:2 }}</td></tr>{% empty %}<tr><td>Tiada data.</td></tr>{% endfor %}</table></div>
+<div class="card"><div class="page-head"><h2>Cuti Diluluskan (hari)</h2><a class="btn" href="{% url 'reports:export' 'leave' %}?year={{ year }}">CSV</a></div><table class="rowbar">{% for r in leave %}<tr><td style="width:35%">{{ r.label }}</td><td><div class="bar"><span style="width:{{ r.pct }}%"></span></div></td><td style="width:40px;text-align:right">{{ r.value }}</td></tr>{% empty %}<tr><td>Tiada data.</td></tr>{% endfor %}</table></div>
+</div>
+
+<div class="grid-2">
+<div class="card"><div class="page-head"><h2>Claim Mengikut Jenis (RM)</h2><a class="btn" href="{% url 'reports:export' 'claims' %}?year={{ year }}">CSV</a></div><table class="rowbar">{% for r in claims %}<tr><td style="width:35%">{{ r.label }} ({{ r.count }})</td><td><div class="bar"><span style="width:{{ r.pct }}%"></span></div></td><td style="width:110px;text-align:right">{{ r.value|floatformat:2 }}</td></tr>{% empty %}<tr><td>Tiada data.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Bonus dan Insentif (RM)</h2><table class="rowbar">{% for r in bonus %}<tr><td style="width:35%">{{ r.label }} ({{ r.count }})</td><td><div class="bar"><span style="width:{{ r.pct }}%"></span></div></td><td style="width:110px;text-align:right">{{ r.value|floatformat:2 }}</td></tr>{% empty %}<tr><td>Tiada data.</td></tr>{% endfor %}</table></div>
+</div>
+
+<div class="card"><h2>Keputusan Penilaian Prestasi</h2>
+{% for a in appraisals %}<h3>{{ a.cycle }} · {{ a.count }} selesai · purata {{ a.average }}</h3><table class="rowbar">{% for r in a.distribution %}<tr><td style="width:35%">{{ r.label }}</td><td><div class="bar"><span style="width:{{ r.pct }}%"></span></div></td><td style="width:40px;text-align:right">{{ r.value }}</td></tr>{% endfor %}</table>{% empty %}<p>Tiada penilaian yang diselesaikan.</p>{% endfor %}</div>
+
+<div class="card"><h2>Eksport Senarai Pekerja</h2><p class="muted">Senarai pekerja tanpa maklumat gaji. Setiap eksport direkodkan dalam Audit Log.</p><a class="btn" href="{% url 'reports:export' 'employees' %}">Eksport CSV</a></div>
+{% endblock %}

@@ -1,0 +1,125 @@
+# HRMS Django
+
+Sistem pengurusan sumber manusia (HRMS) berasaskan Django. Antara muka dalam Bahasa Melayu.
+
+## Keperluan
+
+- Python 3.12 atau lebih baru
+- Django 5.x
+- `reportlab` (PDF slip gaji)
+- `openpyxl` (import pukal)
+
+Pasang:
+
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:8000
+```
+
+## Struktur
+
+| Folder | Isi |
+| --- | --- |
+| `hrms/` | Tetapan, URL utama, WSGI |
+| `core/` | Model pekerja, jabatan, kehadiran, cuti, claim, bonus, payroll. Dashboard dan halaman utama |
+| `ess/` | Portal pekerja (profil, cuti, claim, slip gaji) |
+| `leaveplus/` | Polisi cuti, cuti khas, bawa hadapan, kelulusan |
+| `payslips/` | Slip gaji PDF dan penghantaran e-mel |
+| `statutory/` | Fail KWSP, PERKESO, LHDN (CP39), bank; maklumat statutori syarikat dan pekerja |
+| `bulkimport/` | Import data pekerja secara pukal (CSV) |
+| `documents/` | Dokumen pekerja, versi, tarikh luput, pematuhan |
+| `onboarding/` | Templat dan kes onboarding |
+| `offboarding/` | Kes offboarding dan senarai tugas |
+| `appraisals/` | Kitaran penilaian prestasi, kriteria, skor |
+| `reports/` | Laporan dan eksport data HR |
+| `governance/` | Audit log, manager jabatan |
+| `rbac/` | Peranan, kebenaran modul, halaman urus peranan |
+| `roles/` | Middleware akses, context processor menu, arahan pengurusan |
+| `notifications/` | Notifikasi dalam sistem dan e-mel (pilihan) |
+| `hrcommon/` | Fungsi kongsi sahaja. Tiada model atau template, tidak didaftar dalam `INSTALLED_APPS` |
+
+## Peranan
+
+- **HR Admin**: akses penuh semua modul.
+- **Manager**: kelulusan cuti dan claim, penilaian pasukan.
+- **Employee**: portal pekerja sahaja.
+- **Payroll Officer**, **HR Executive**, **Auditor (Baca Sahaja)**: peranan tambahan dengan kebenaran terhad.
+
+RBAC mengenakan akses mengikut laluan URL. `/admin/` guna kebenaran Django sendiri: pengguna `is_staff` boleh masuk, pengguna lain dihantar ke `/ess/`.
+
+## Laluan utama
+
+`/` dashboard, `/ess/` portal pekerja, `/employees/`, `/leaves/` kelulusan cuti, `/leave/my/` cuti khas, `/leave/approvals/`, `/leave/carry-forward/`, `/payslips/`, `/statutory/`, `/import/`, `/documents/`, `/onboarding/`, `/offboarding/`, `/appraisals/`, `/reports/`, `/governance/managers/`, `/governance/audit/`, `/rbac/`, `/notifications/`, `/admin/`.
+
+## Ujian
+
+```bash
+python manage.py test
+```
+
+## Tetapan produksi
+
+Semua nilai di bawah diambil dari pemboleh ubah persekitaran. Nilai lalai hanya untuk pembangunan.
+
+### Asas
+
+```bash
+DJANGO_DEBUG=0
+DJANGO_SECRET_KEY=<nilai rawak sekurang-kurangnya 50 aksara>
+DJANGO_ALLOWED_HOSTS=hrms.domain-anda.com
+```
+
+Apabila `DJANGO_DEBUG=0`, aplikasi berhenti dengan mesej jelas jika `DJANGO_SECRET_KEY` tiada atau terlalu pendek.
+
+### HTTPS
+
+```bash
+DJANGO_SECURE_SSL_REDIRECT=1          # lalai 1
+DJANGO_SECURE_HSTS_SECONDS=31536000   # lalai 1 tahun
+```
+
+Dengan `DJANGO_DEBUG=0`, Django tetapkan HSTS, cookie sesi dan CSRF `Secure`, serta `SECURE_PROXY_SSL_HEADER`. Pastikan proksi (nginx, load balancer) hantar `X-Forwarded-Proto: https`.
+
+Jika belum ada HTTPS, set `DJANGO_SECURE_SSL_REDIRECT=0` dan `DJANGO_SECURE_HSTS_SECONDS=0` semasa ujian awal.
+
+### Fail statik
+
+```bash
+python manage.py collectstatic
+```
+
+`STATIC_ROOT` ialah `staticfiles/`. Hidangkan folder itu melalui pelayan web. Fail sumber berada dalam `core/static/`.
+
+`base.html` guna tag `{% asset 'core/style.css' %}`. Tag ini tambah `?v=<masa ubah fail>` secara automatik, jadi pelayar ambil versi baru bila fail berubah.
+
+### Fail media
+
+`MEDIA_ROOT` ialah `media/`. Django hanya hidangkan media bila `DJANGO_DEBUG=1`. Dalam produksi, hidangkan `/media/` melalui pelayan web. Jangan letak media dalam folder statik.
+
+### E-mel
+
+Pembangunan (`DJANGO_DEBUG=1`) cetak e-mel ke konsol. Produksi guna SMTP.
+
+```bash
+DJANGO_EMAIL_HOST=smtp.contoh.com
+DJANGO_EMAIL_PORT=587
+DJANGO_EMAIL_USER=<nama pengguna SMTP>
+DJANGO_EMAIL_PASSWORD=<kata laluan SMTP>
+DJANGO_EMAIL_USE_TLS=1
+DJANGO_DEFAULT_FROM_EMAIL=hrms@domain-anda.com
+DJANGO_NOTIFICATIONS_EMAIL=1          # hantar e-mel untuk notifikasi
+```
+
+Untuk ujian tanpa SMTP, set `DJANGO_EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` atau `...locmem.EmailBackend`.
+
+### Semakan sebelum naik taraf
+
+```bash
+python manage.py check --deploy
+```
+
+Dengan `DJANGO_DEBUG=0` dan `DJANGO_SECRET_KEY` yang sah, semakan ini mesti pulang 0 isu.

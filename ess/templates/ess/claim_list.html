@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block title %}Claim Saya - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Claim Saya</h1><p class="muted">Hantar dan pantau status claim anda</p></div></div>
+<div class="grid-2">
+    <div class="card"><h2>Hantar Claim</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Hantar</button></form></div>
+    <div class="card"><h2>Sejarah Claim</h2><table><thead><tr><th>Jenis</th><th>Tarikh</th><th>Jumlah</th><th>Status</th></tr></thead><tbody>
+    {% for c in claims %}<tr><td>{{ c.claim_type.name }}</td><td>{{ c.claim_date }}</td><td>RM {{ c.amount|floatformat:2 }}</td><td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="4">Tiada claim.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

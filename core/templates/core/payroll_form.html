@@ -1,0 +1,6 @@
+{% extends "core/base.html" %}
+{% block title %}Edit Payroll - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Edit Payroll</h1><p class="muted">{{ payroll.employee.full_name }} — {{ payroll.month|date:"F Y" }}</p></div></div>
+<div class="card form-card"><p class="muted">PCB automatik: RM {{ payroll.pcb_auto|floatformat:2 }}</p><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<div class="form-actions"><button class="btn primary" type="submit">Simpan & Kira Semula</button><a class="btn" href="{% url 'payroll_list' %}">Batal</a></div></form></div>
+{% endblock %}

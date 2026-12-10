@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Pematuhan Dokumen - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Pematuhan Dokumen</h1><p class="muted">Status dokumen wajib setiap pekerja</p></div></div>
+<div class="card"><table><thead><tr><th>Pekerja</th><th>Jawatan</th><th>Dokumen Wajib</th><th>Status</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.employee.full_name }}</td><td>{{ row.employee.job_title }}</td><td>
+{% for item in row.items %}<div style="padding:2px 0;">{{ item.requirement.category.name }}{% if item.document %} (v{{ item.document.version }}){% endif %}</div>{% endfor %}
+</td><td>
+{% for item in row.items %}<div style="padding:2px 0;">{% if item.status == 'valid' %}<span class="badge approved">Sah</span>{% elif item.status == 'expired' %}<span class="badge rejected">Luput</span>{% else %}<span class="badge pending">Tiada</span>{% endif %}</div>{% endfor %}
+</td></tr>
+{% empty %}<tr><td colspan="4">Tiada keperluan dokumen atau pekerja sepadan.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

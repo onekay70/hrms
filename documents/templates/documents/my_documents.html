@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Dokumen Saya - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Dokumen Saya</h1><p class="muted">Dokumen peribadi yang dikongsi oleh HR</p></div></div>
+<div class="card"><table>
+    <thead><tr><th>Tajuk</th><th>Kategori</th><th>Versi</th><th>Tarikh Luput</th><th>Tandatangan</th><th></th></tr></thead>
+    <tbody>{% for d in docs %}<tr>
+        <td>{{ d.title }}</td><td>{{ d.category.name }}</td><td>v{{ d.version }}</td><td>{{ d.expiry_date|default:"-" }}</td>
+        <td>{% if d.requires_signature %}{% if d.is_signed %}<span class="badge approved">Selesai</span>{% else %}<span class="badge pending">Perlu tandatangan</span>{% endif %}{% else %}-{% endif %}</td>
+        <td class="actions"><a href="{% url 'documents:document_download' d.pk %}">Muat Turun</a>{% if d.requires_signature and not d.is_signed %}<a href="{% url 'documents:document_sign' d.pk %}">Tandatangan</a>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6">Tiada dokumen.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

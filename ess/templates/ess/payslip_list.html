@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}
+{% block title %}Slip Gaji - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Slip Gaji</h1><p class="muted">Sejarah gaji anda</p></div></div>
+<div class="card"><table><thead><tr><th>Bulan</th><th>Gaji Kasar</th><th>Potongan</th><th>Gaji Bersih</th><th></th></tr></thead><tbody>
+{% for p in payrolls %}<tr><td>{{ p.month|date:"F Y" }}</td><td>RM {{ p.gross_pay|floatformat:2 }}</td><td>RM {{ p.total_employee_deductions|floatformat:2 }}</td><td><strong>RM {{ p.net_pay|floatformat:2 }}</strong></td><td><a href="{% url 'ess:payslip_detail' p.pk %}">Lihat</a></td></tr>
+{% empty %}<tr><td colspan="5">Tiada slip gaji.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

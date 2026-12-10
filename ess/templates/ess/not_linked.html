@@ -1,0 +1,6 @@
+{% extends "core/base.html" %}
+{% block title %}Portal Saya{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Portal Pekerja</h1><p class="muted">Akaun anda belum dipautkan kepada rekod pekerja.</p></div></div>
+<div class="card"><p>Hubungi HR untuk memautkan akaun <strong>{{ user.username }}</strong> kepada rekod pekerja anda melalui Django Admin di <a href="/admin/ess/employeeprofile/add/">Profil ESS</a>.</p></div>
+{% endblock %}

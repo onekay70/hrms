@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}{{ title }} - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><p class="muted">Muat naik fail dan tetapkan tarikh luput</p></div></div>
+<div class="card form-card"><form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}
+    <div class="form-actions"><button class="btn primary" type="submit">Simpan</button><a class="btn" href="{% url 'documents:document_list' %}">Batal</a></div>
+</form></div>
+{% endblock %}

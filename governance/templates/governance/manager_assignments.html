@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}Manager Jabatan - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Manager Jabatan</h1><p class="muted">Satu jabatan boleh ada beberapa manager</p></div></div>
+<div class="card">
+    <form method="post" class="inline-form">{% csrf_token %}
+        <select name="department" required><option value="">Pilih jabatan</option>{% for d in departments %}<option value="{{ d.pk }}">{{ d.name }}</option>{% endfor %}</select>
+        <select name="manager" required><option value="">Pilih manager</option>{% for m in managers %}<option value="{{ m.pk }}">{{ m.username }}</option>{% endfor %}</select>
+        <button class="btn primary" type="submit">Lantik</button>
+    </form>
+    <p class="muted">Hanya user dalam kumpulan Manager dipaparkan. Anda boleh lantik lebih daripada seorang manager untuk jabatan yang sama.</p>
+</div>
+<div class="card"><table>
+    <thead><tr><th>Jabatan</th><th>Manager / Co-Manager</th><th>Pekerja</th></tr></thead>
+    <tbody>{% for d in departments %}<tr>
+        <td>{{ d.name }}</td>
+        <td>
+            {% for assignment in d.manager_assignments.all %}
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0;">
+                    <span>{{ assignment.manager.username }}</span>
+                    <form method="post" onsubmit="return confirm('Keluarkan manager ini?')">{% csrf_token %}<input type="hidden" name="remove_id" value="{{ assignment.pk }}"><button class="link-btn danger">Keluarkan</button></form>
+                </div>
+            {% empty %}<span class="badge pending">Belum dilantik</span>{% endfor %}
+        </td>
+        <td>{{ d.employees.count }}</td>
+    </tr>{% empty %}<tr><td colspan="3">Tiada jabatan.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}
+{% block title %}Bonus Saya - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Bonus & Insentif</h1><p class="muted">Rekod bonus dan insentif anda</p></div></div>
+<div class="card"><table><thead><tr><th>Tajuk</th><th>Kategori</th><th>Jenis</th><th>Bulan</th><th>Jumlah</th><th>Status</th></tr></thead><tbody>
+{% for b in bonuses %}<tr><td>{{ b.title }}</td><td>{{ b.get_category_display }}</td><td>{{ b.get_bonus_type_display }}</td><td>{{ b.period|date:"M Y" }}</td><td>RM {{ b.amount|floatformat:2 }}</td><td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td></tr>
+{% empty %}<tr><td colspan="6">Tiada rekod.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}
+{% block title %}Penilaian Pasukan - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Penilaian Pasukan</h1><p class="muted">Penilaian pekerja dalam jabatan anda</p></div></div>
+<div class="card"><table><thead><tr><th>Pekerja</th><th>Kitaran</th><th>Status</th><th></th></tr></thead><tbody>
+{% for a in appraisals %}<tr><td>{{ a.employee.full_name }}</td><td>{{ a.cycle.name }}</td><td><span class="badge {% if a.status == 'manager_review' %}pending{% elif a.status == 'completed' %}approved{% else %}pending{% endif %}">{{ a.get_status_display }}</span></td><td><a href="{% url 'appraisals:appraisal_open_team' a.pk %}">{% if a.status == 'manager_review' %}Nilai{% else %}Lihat{% endif %}</a></td></tr>
+{% empty %}<tr><td colspan="4">Tiada penilaian untuk pasukan anda.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

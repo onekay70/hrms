@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block title %}Pekerja - HRMS{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div><h1>Pekerja</h1><p class="muted">Senarai semua pekerja</p></div>
+    <a class="btn primary" href="{% url 'employee_add' %}">+ Tambah Pekerja</a>
+</div>
+<div class="card">
+    <form method="get" class="searchbar">
+        <input type="text" name="q" value="{{ q }}" placeholder="Cari nama, no pekerja atau email...">
+        <button class="btn" type="submit">Cari</button>
+    </form>
+    <table>
+        <thead><tr><th>No.</th><th>Nama</th><th>Jabatan</th><th>Jawatan</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for emp in employees %}
+            <tr>
+                <td>{{ emp.emp_no }}</td>
+                <td>{{ emp.full_name }}<br><small>{{ emp.email }}</small></td>
+                <td>{{ emp.department.name|default:"-" }}</td>
+                <td>{{ emp.job_title }}</td>
+                <td><span class="badge {{ emp.status }}">{{ emp.get_status_display }}</span></td>
+                <td class="actions">
+                    <a href="{% url 'employee_edit' emp.pk %}">Edit</a>
+                    <form method="post" action="{% url 'employee_delete' emp.pk %}" onsubmit="return confirm('Padam pekerja ini?')">{% csrf_token %}<button class="link-btn danger">Padam</button></form>
+                </td>
+            </tr>
+        {% empty %}<tr><td colspan="6">Tiada pekerja dijumpai.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

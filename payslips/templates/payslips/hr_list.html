@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block title %}Slip Gaji - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Slip Gaji</h1><p class="muted">Muat turun PDF atau hantar melalui emel (dilindungi kata laluan: 6 digit terakhir No. KP)</p></div></div>
+<div class="card"><form method="get"><label>Bulan</label> <input type="month" name="month" value="{{ month|date:'Y-m' }}"> <button class="btn" type="submit">Papar</button></form>
+<form method="post" action="{% url 'payslips:send_all' %}?month={{ month|date:'Y-m' }}" onsubmit="return confirm('Hantar slip gaji kepada semua pekerja bulan ini?')" style="margin-top:8px">{% csrf_token %}<button class="btn primary" type="submit">Hantar Semua</button></form></div>
+<div class="card"><table><thead><tr><th>Pekerja</th><th>Gaji Bersih</th><th></th></tr></thead><tbody>
+{% for p in rows %}<tr><td>{{ p.employee.full_name }}</td><td>RM {{ p.net_pay }}</td><td><a href="{% url 'payslips:pdf' p.pk %}" target="_blank">PDF</a>
+<form method="post" action="{% url 'payslips:send_one' p.pk %}" style="display:inline">{% csrf_token %}<button class="link-btn">Emel</button></form></td></tr>
+{% empty %}<tr><td colspan="3">Tiada rekod payroll.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

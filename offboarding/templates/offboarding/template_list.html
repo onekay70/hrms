@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Templat Offboarding - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Templat Tugasan Offboarding</h1><p class="muted">Tugasan ini dijana untuk setiap kes offboarding baru</p></div><a class="btn" href="{% url 'offboarding:offboarding_list' %}">Kembali</a></div>
+<div class="card"><table><thead><tr><th>#</th><th>Tugasan</th><th>Kategori</th><th>Untuk</th><th>Hari Sebelum</th><th>Aktif</th><th></th></tr></thead><tbody>
+{% for t in templates %}<tr><td>{{ t.order }}</td><td>{{ t.title }}</td><td>{{ t.get_category_display }}</td><td>{{ t.get_assigned_role_display }}</td><td>{{ t.due_days_before_last_day }}</td><td>{% if t.active %}Ya{% else %}Tidak{% endif %}</td><td><form method="post" action="{% url 'offboarding:template_delete' t.pk %}" onsubmit="return confirm('Padam?')">{% csrf_token %}<button class="link-btn danger">Padam</button></form></td></tr>
+{% empty %}<tr><td colspan="7">Tiada templat.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Tambah Tugasan Templat</h2><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Tambah</button></form></div>
+{% endblock %}

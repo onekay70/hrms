@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block title %}Kelayakan Cuti - HRMS{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div><h1>Kelayakan Cuti</h1><p class="muted">Cuti tahunan dan cuti sakit dikira automatik mengikut tempoh perkhidmatan</p></div>
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>Pekerja</th><th>Jabatan</th><th>Tempoh</th><th>Cuti Tahunan</th><th>Diguna</th><th>Baki</th><th>Cuti Sakit</th><th>Diguna</th><th>Baki</th></tr></thead>
+        <tbody>
+        {% for emp in employees %}
+            <tr>
+                <td>{{ emp.full_name }}<br><small>{{ emp.emp_no }}</small></td>
+                <td>{{ emp.department.name|default:"-" }}</td>
+                <td>{{ emp.years_of_service|floatformat:1 }} thn</td>
+                <td>{{ emp.annual_leave_entitlement }} hari</td>
+                <td>{{ emp.annual_leave_used }}</td>
+                <td><strong>{{ emp.annual_leave_balance }}</strong></td>
+                <td>{{ emp.sick_leave_entitlement }} hari</td>
+                <td>{{ emp.sick_leave_used }}</td>
+                <td><strong>{{ emp.sick_leave_balance }}</strong></td>
+            </tr>
+        {% empty %}<tr><td colspan="9">Tiada pekerja.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

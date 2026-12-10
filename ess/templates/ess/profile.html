@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Profil Saya - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Profil Saya</h1><p class="muted">Maklumat pekerjaan anda</p></div></div>
+<div class="card form-card"><table>
+<tr><td>Nama</td><td>{{ employee.full_name }}</td></tr>
+<tr><td>No Pekerja</td><td>{{ employee.emp_no }}</td></tr>
+<tr><td>Email</td><td>{{ employee.email }}</td></tr>
+<tr><td>Telefon</td><td>{{ employee.phone|default:"-" }}</td></tr>
+<tr><td>Jabatan</td><td>{{ employee.department.name|default:"-" }}</td></tr>
+<tr><td>Jawatan</td><td>{{ employee.job_title }}</td></tr>
+<tr><td>Tarikh Masuk</td><td>{{ employee.hire_date }}</td></tr>
+<tr><td>Status</td><td>{{ employee.get_status_display }}</td></tr>
+<tr><td>Bank</td><td>{{ employee.bank_name|default:"-" }}</td></tr>
+<tr><td>No Akaun</td><td>{{ employee.bank_account_no|default:"-" }}</td></tr>
+</table><p class="muted">Untuk kemas kini maklumat, hubungi HR.</p></div>
+{% endblock %}

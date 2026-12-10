@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Kitaran Penilaian - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Penilaian Prestasi</h1><p class="muted">Urus kitaran penilaian dan kriteria</p></div><a class="btn" href="{% url 'appraisals:criteria_list' %}">Urus Kriteria</a></div>
+<div class="card"><table><thead><tr><th>Kitaran</th><th>Tempoh</th><th>Tarikh Akhir Kendiri</th><th>Tarikh Akhir Manager</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in cycles %}<tr><td>{{ c.name }}</td><td>{{ c.start_date }} - {{ c.end_date }}</td><td>{{ c.self_review_deadline|default:"-" }}</td><td>{{ c.manager_review_deadline|default:"-" }}</td><td><span class="badge {% if c.status == 'open' %}approved{% elif c.status == 'closed' %}rejected{% else %}pending{% endif %}">{{ c.get_status_display }}</span></td><td><a href="{% url 'appraisals:cycle_detail' c.pk %}">Buka</a></td></tr>
+{% empty %}<tr><td colspan="6">Tiada kitaran.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card form-card"><h2>Cipta Kitaran Baru</h2><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Cipta</button></form></div>
+{% endblock %}

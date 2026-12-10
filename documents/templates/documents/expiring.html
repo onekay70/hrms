@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Amaran Luput - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Amaran Dokumen Luput</h1><p class="muted">Dokumen yang sudah luput atau akan luput dalam 60 hari</p></div></div>
+<div class="card"><table>
+    <thead><tr><th>Pekerja</th><th>Dokumen</th><th>Kategori</th><th>Tarikh Luput</th><th>Hari Lagi</th><th>Status</th></tr></thead>
+    <tbody>{% for d in docs %}<tr>
+        <td>{{ d.employee.full_name }}</td>
+        <td>{{ d.title }}</td>
+        <td>{{ d.category.name }}</td>
+        <td>{{ d.expiry_date }}</td>
+        <td>{{ d.days_to_expiry }}</td>
+        <td>{% if d.days_to_expiry < 0 %}<span class="badge rejected">Luput</span>{% else %}<span class="badge pending">Hampir luput</span>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6">Tiada dokumen hampir luput.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

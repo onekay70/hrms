@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Dashboard</h1><p class="muted">Ringkasan HR hari ini</p></div></div>
+<div class="stats">
+    <div class="stat"><span>Pekerja Aktif</span><strong>{{ total_employees }}</strong></div>
+    <div class="stat"><span>Jabatan</span><strong>{{ total_departments }}</strong></div>
+    <div class="stat"><span>Cuti Menunggu</span><strong>{{ pending_leaves }}</strong></div>
+    <div class="stat"><span>Kehadiran Hari Ini</span><strong>{{ today_attendance }}</strong></div>
+</div>
+<div class="grid-2">
+    <div class="card">
+        <h2>Permohonan Cuti Terkini</h2>
+        <table>
+            <thead><tr><th>Pekerja</th><th>Jenis</th><th>Tarikh</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for leave in recent_leaves %}
+                <tr>
+                    <td>{{ leave.employee.full_name }}</td>
+                    <td>{{ leave.get_leave_type_display }}</td>
+                    <td>{{ leave.start_date }} - {{ leave.end_date }}</td>
+                    <td><span class="badge {{ leave.status }}">{{ leave.get_status_display }}</span></td>
+                </tr>
+            {% empty %}<tr><td colspan="4">Tiada permohonan.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Pekerja Ikut Jabatan</h2>
+        <table>
+            <thead><tr><th>Jabatan</th><th>Jumlah</th></tr></thead>
+            <tbody>
+            {% for dept in department_counts %}
+                <tr><td>{{ dept.name }}</td><td>{{ dept.total }}</td></tr>
+            {% empty %}<tr><td colspan="2">Tiada data.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

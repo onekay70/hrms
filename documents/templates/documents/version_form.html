@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Versi Baru - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Muat Naik Versi Baru</h1><p class="muted">{{ document.employee.full_name }} — {{ document.title }} (semasa v{{ document.version }})</p></div></div>
+<div class="card form-card"><form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}
+    <div class="form-actions"><button class="btn primary" type="submit">Muat Naik Versi</button><a class="btn" href="{% url 'documents:document_history' document.pk %}">Batal</a></div>
+</form></div>
+{% endblock %}

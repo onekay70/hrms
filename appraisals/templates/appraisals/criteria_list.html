@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Kriteria Penilaian - HRMS{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Kriteria Penilaian</h1><p class="muted">Jumlah pemberat kriteria aktif: {{ total_weight }}. Skor dikira sebagai purata berpemberat, jadi jumlah tidak perlu tepat 100.</p></div><a class="btn" href="{% url 'appraisals:cycle_list' %}">Kembali</a></div>
+<div class="card"><table><thead><tr><th>#</th><th>Kriteria</th><th>Kategori</th><th>Pemberat</th><th>Aktif</th><th></th></tr></thead><tbody>
+{% for c in criteria %}<tr><td>{{ c.order }}</td><td>{{ c.name }}<br><small>{{ c.description }}</small></td><td>{{ c.get_category_display }}</td><td>{{ c.weight }}</td><td>{% if c.active %}Ya{% else %}Tidak{% endif %}</td><td><form method="post" action="{% url 'appraisals:criterion_delete' c.pk %}" onsubmit="return confirm('Padam kriteria?')">{% csrf_token %}<button class="link-btn danger">Padam</button></form></td></tr>
+{% empty %}<tr><td colspan="6">Tiada kriteria.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card form-card"><h2>Tambah Kriteria</h2><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Tambah</button></form></div>
+{% endblock %}
