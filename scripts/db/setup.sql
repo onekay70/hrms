@@ -1,6 +1,6 @@
 -- Sediakan peranan dan skema PostgreSQL untuk HRMS.
 -- Jalankan sekali sebagai superuser, contoh:
---   psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+--   psql -U postgres -d hrms -v ON_ERROR_STOP=1 \
 --        -v app_password="$(grep '^DJANGO_DB_PASSWORD=' .env | cut -d= -f2-)" \
 --        -f scripts/db/setup.sql
 --
