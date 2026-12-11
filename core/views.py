@@ -16,8 +16,13 @@ from ess.models import EmployeeProfile
 from governance.models import DepartmentManager
 
 
+def has_admin_access(user):
+    """Staf yang ada sekurang-kurangnya satu kebenaran admin."""
+    return bool(user.is_staff and user.get_all_permissions())
+
+
 class HrmsLoginView(LoginView):
-    """Staf Django masuk terus ke /admin/; pengguna portal masuk ke dashboard."""
+    """Staf dengan akses admin masuk ke /admin/; pengguna lain ke dashboard."""
     template_name = "core/login.html"
     redirect_authenticated_user = True
 
@@ -26,7 +31,7 @@ class HrmsLoginView(LoginView):
         url = self.get_redirect_url()
         if url and url != self.request.path:
             return url
-        return "/admin/" if self.request.user.is_staff else reverse("dashboard")
+        return "/admin/" if has_admin_access(self.request.user) else reverse("dashboard")
 
 
 def payroll_ytd(employee, month, exclude_pk=None):

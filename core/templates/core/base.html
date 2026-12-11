@@ -36,7 +36,7 @@
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#hrmsSidebar" aria-label="Tutup menu"></button>
         </div>
         <div class="brand d-none d-lg-block">HRMS</div>
-        {% if user.is_staff %}
+        {% if user.is_staff and user.get_all_permissions %}
         <div class="workspace">
             <label class="workspace-label" for="hrmsWorkspace">Ruang kerja</label>
             <select class="form-select form-select-sm" id="hrmsWorkspace">

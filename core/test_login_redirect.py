@@ -4,7 +4,7 @@ Staf Django dihantar ke /admin/, pengguna portal ke dashboard.
 Parameter ?next= mesti diutamakan untuk kedua-dua jenis pengguna.
 """
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.test import TestCase
 from django.urls import reverse
 
@@ -16,6 +16,12 @@ class LoginRedirectTests(TestCase):
     def setUpTestData(cls):
         cls.staf = User.objects.create_user(
             username="staf-log-masuk", password=PASSWORD, is_staff=True
+        )
+        cls.staf.user_permissions.add(
+            Permission.objects.get(codename="view_employee", content_type__app_label="core")
+        )
+        cls.staf_tanpa_izin = User.objects.create_user(
+            username="staf-tanpa-izin-log-masuk", password=PASSWORD, is_staff=True
         )
         cls.pengguna = User.objects.create_user(
             username="pengguna-log-masuk", password=PASSWORD
@@ -57,6 +63,19 @@ class LoginRedirectTests(TestCase):
 
     def test_next_ke_login_tidak_buat_gelung(self):
         response = self._login(self.pengguna, next_url=reverse("login"))
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False
+        )
+
+    def test_staf_tanpa_izin_dihantar_ke_dashboard(self):
+        response = self._login(self.staf_tanpa_izin)
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False
+        )
+
+    def test_staf_tanpa_izin_sudah_masuk_dihantar_ke_dashboard(self):
+        self.client.force_login(self.staf_tanpa_izin)
+        response = self.client.get(reverse("login"))
         self.assertRedirects(
             response, reverse("dashboard"), fetch_redirect_response=False
         )

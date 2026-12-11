@@ -89,7 +89,7 @@ Untuk naik taraf DataTables: muat turun fail versi baru, ganti fail dalam `core/
 
 RBAC mengenakan akses mengikut laluan URL. `/admin/` guna kebenaran Django sendiri: pengguna `is_staff` boleh masuk, pengguna lain dihantar ke `/ess/`.
 
-Satu pengguna mempunyai satu peranan portal (`UserRole`). Selepas log masuk, pengguna `is_staff` dihantar terus ke `/admin/`. Pengguna lain dihantar ke dashboard portal. Staf boleh tukar ruang kerja melalui menu "Ruang kerja" di sidebar portal. Pautan "View site" dalam menu akaun admin membawa kembali ke portal.
+Satu pengguna mempunyai satu peranan portal (`UserRole`). Selepas log masuk, `is_staff` yang ada sekurang-kurangnya satu kebenaran admin dihantar terus ke `/admin/`. Staf tanpa kebenaran admin dan pengguna lain dihantar ke dashboard portal. Staf boleh tukar ruang kerja melalui menu "Ruang kerja" di sidebar portal. Pautan "View site" dalam menu akaun admin membawa kembali ke portal.
 
 ## Laluan utama
 
