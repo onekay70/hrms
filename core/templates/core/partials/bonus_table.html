@@ -1,0 +1,27 @@
+{% load assets %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Pekerja</th><th>Kategori</th><th>Jenis</th><th>Tajuk</th><th>Bulan</th><th>Jumlah</th><th>Status</th><th>Tindakan</th></tr></thead>
+        <tbody>
+        {% for b in bonuses %}
+            <tr>
+                <td>{{ b.employee.full_name }}</td>
+                <td>{{ b.get_category_display }}</td>
+                <td>{{ b.get_bonus_type_display }}</td>
+                <td>{{ b.title }}</td>
+                <td>{{ b.period|date:"M Y" }}</td>
+                <td>RM {{ b.amount|floatformat:2 }}</td>
+                <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+                <td class="actions">
+                    {% if b.status == 'pending' %}
+                    <form method="post" action="{% url 'bonus_approve' b.pk %}" hx-post="{% url 'bonus_approve' b.pk %}" hx-target="#bonusTableWrap" hx-swap="innerHTML">{% csrf_token %}{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}{% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}<button class="btn btn-link link-btn text-success">Lulus</button></form>
+                    <form method="post" action="{% url 'bonus_reject' b.pk %}" hx-post="{% url 'bonus_reject' b.pk %}" hx-target="#bonusTableWrap" hx-swap="innerHTML">{% csrf_token %}{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}{% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}<button class="btn btn-link link-btn text-danger">Tolak</button></form>
+                    {% elif b.status == 'approved' %}
+                    <form method="post" action="{% url 'bonus_mark_paid' b.pk %}" hx-post="{% url 'bonus_mark_paid' b.pk %}" hx-target="#bonusTableWrap" hx-swap="innerHTML">{% csrf_token %}{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}{% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}<button class="btn btn-link link-btn">Tanda Dibayar</button></form>
+                    {% else %}-{% endif %}
+                </td>
+            </tr>
+        {% empty %}<tr><td colspan="8">Tiada rekod bonus atau insentif.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>

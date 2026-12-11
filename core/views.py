@@ -96,7 +96,13 @@ def employee_delete(request, pk):
 @login_required
 def department_list(request):
     if not is_hr(request.user): return HttpResponseForbidden("Akses hanya untuk HR Admin.")
-    return render(request, "core/department_list.html", {"departments": Department.objects.annotate(total=Count("employees"))})
+    q = request.GET.get("q", "").strip()
+    departments = Department.objects.annotate(total=Count("employees"))
+    if q:
+        departments = departments.filter(name__icontains=q)
+    if request.headers.get("HX-Request") == "true":
+        return render(request, "core/partials/department_table.html", {"departments": departments, "q": q})
+    return render(request, "core/department_list.html", {"departments": departments, "q": q})
 
 @login_required
 def department_form(request, pk=None):
@@ -121,7 +127,19 @@ def leave_list(request):
     if not is_hr(request.user):
         leaves = leaves.filter(employee__department_id__in=managed_department_ids(request.user))
     if status: leaves = leaves.filter(status=status)
+    if request.headers.get("HX-Request") == "true":
+        return render(request, "core/partials/leave_table.html", {"leaves": leaves, "status": status})
     return render(request, "core/leave_list.html", {"leaves": leaves, "status": status})
+
+
+def _leave_table_response(request):
+    """Pulangkan jadual cuti terkini untuk HTMX, dengan filter status semasa."""
+    status = request.POST.get("status", "") or request.GET.get("status", "")
+    leaves = LeaveRequest.objects.select_related("employee")
+    if not is_hr(request.user):
+        leaves = leaves.filter(employee__department_id__in=managed_department_ids(request.user))
+    if status: leaves = leaves.filter(status=status)
+    return render(request, "core/partials/leave_table.html", {"leaves": leaves, "status": status})
 
 @login_required
 def leave_form(request):
@@ -138,6 +156,8 @@ def leave_approve(request, pk):
     if request.method == "POST":
         leave.status = "approved"; leave.approved_by = request.user; leave.approved_at = timezone.now(); leave.save()
         messages.success(request, "Cuti diluluskan.")
+        if request.headers.get("HX-Request") == "true":
+            return _leave_table_response(request)
     return redirect("leave_list")
 
 @login_required
@@ -147,6 +167,8 @@ def leave_reject(request, pk):
     if request.method == "POST":
         leave.status = "rejected"; leave.approved_by = request.user; leave.approved_at = timezone.now(); leave.save()
         messages.success(request, "Cuti ditolak.")
+        if request.headers.get("HX-Request") == "true":
+            return _leave_table_response(request)
     return redirect("leave_list")
 
 @login_required
@@ -188,7 +210,18 @@ def claim_list(request):
     if not is_hr(request.user):
         claims = claims.filter(employee__department_id__in=managed_department_ids(request.user))
     if status: claims = claims.filter(status=status)
+    if request.headers.get("HX-Request") == "true":
+        return render(request, "core/partials/claim_table.html", {"claims": claims, "status": status, "total": claims.aggregate(total=Sum("amount"))["total"] or 0})
     return render(request, "core/claim_list.html", {"claims": claims, "status": status, "total": claims.aggregate(total=Sum("amount"))["total"] or 0})
+
+
+def _claim_table_response(request):
+    status = request.POST.get("status", "") or request.GET.get("status", "")
+    claims = Claim.objects.select_related("employee", "claim_type")
+    if not is_hr(request.user):
+        claims = claims.filter(employee__department_id__in=managed_department_ids(request.user))
+    if status: claims = claims.filter(status=status)
+    return render(request, "core/partials/claim_table.html", {"claims": claims, "status": status, "total": claims.aggregate(total=Sum("amount"))["total"] or 0})
 
 @login_required
 def claim_form(request):
@@ -205,6 +238,8 @@ def claim_approve(request, pk):
     if request.method == "POST":
         claim.status = "approved"; claim.reviewed_by = request.user; claim.reviewed_at = timezone.now(); claim.save()
         messages.success(request, "Claim diluluskan.")
+        if request.headers.get("HX-Request") == "true":
+            return _claim_table_response(request)
     return redirect("claim_list")
 
 @login_required
@@ -214,13 +249,18 @@ def claim_reject(request, pk):
     if request.method == "POST":
         claim.status = "rejected"; claim.reviewed_by = request.user; claim.reviewed_at = timezone.now(); claim.save()
         messages.success(request, "Claim ditolak.")
+        if request.headers.get("HX-Request") == "true":
+            return _claim_table_response(request)
     return redirect("claim_list")
 
 @login_required
 def claim_mark_paid(request, pk):
     if not is_hr(request.user): return HttpResponseForbidden("Akses hanya untuk HR Admin.")
     claim = get_object_or_404(Claim, pk=pk)
-    if request.method == "POST": claim.status = "paid"; claim.save(); messages.success(request, "Claim ditanda dibayar.")
+    if request.method == "POST":
+        claim.status = "paid"; claim.save(); messages.success(request, "Claim ditanda dibayar.")
+        if request.headers.get("HX-Request") == "true":
+            return _claim_table_response(request)
     return redirect("claim_list")
 
 @login_required
@@ -230,7 +270,18 @@ def bonus_list(request):
     bonuses = Bonus.objects.select_related("employee")
     if status: bonuses = bonuses.filter(status=status)
     if category: bonuses = bonuses.filter(category=category)
+    if request.headers.get("HX-Request") == "true":
+        return render(request, "core/partials/bonus_table.html", {"bonuses": bonuses, "status": status, "category": category, "total": bonuses.aggregate(total=Sum("amount"))["total"] or 0})
     return render(request, "core/bonus_list.html", {"bonuses": bonuses, "status": status, "category": category, "total": bonuses.aggregate(total=Sum("amount"))["total"] or 0})
+
+
+def _bonus_table_response(request):
+    status = request.POST.get("status", "") or request.GET.get("status", "")
+    category = request.POST.get("category", "") or request.GET.get("category", "")
+    bonuses = Bonus.objects.select_related("employee")
+    if status: bonuses = bonuses.filter(status=status)
+    if category: bonuses = bonuses.filter(category=category)
+    return render(request, "core/partials/bonus_table.html", {"bonuses": bonuses, "status": status, "category": category, "total": bonuses.aggregate(total=Sum("amount"))["total"] or 0})
 
 @login_required
 def bonus_form(request):
@@ -247,6 +298,8 @@ def bonus_approve(request, pk):
     if request.method == "POST":
         bonus.status = "approved"; bonus.reviewed_by = request.user; bonus.reviewed_at = timezone.now(); bonus.save()
         messages.success(request, "Bonus/insentif diluluskan.")
+        if request.headers.get("HX-Request") == "true":
+            return _bonus_table_response(request)
     return redirect("bonus_list")
 
 @login_required
@@ -256,13 +309,18 @@ def bonus_reject(request, pk):
     if request.method == "POST":
         bonus.status = "rejected"; bonus.reviewed_by = request.user; bonus.reviewed_at = timezone.now(); bonus.save()
         messages.success(request, "Bonus/insentif ditolak.")
+        if request.headers.get("HX-Request") == "true":
+            return _bonus_table_response(request)
     return redirect("bonus_list")
 
 @login_required
 def bonus_mark_paid(request, pk):
     if not is_hr(request.user): return HttpResponseForbidden("Akses hanya untuk HR Admin.")
     bonus = get_object_or_404(Bonus, pk=pk)
-    if request.method == "POST": bonus.status = "paid"; bonus.save(); messages.success(request, "Bonus/insentif ditanda dibayar.")
+    if request.method == "POST":
+        bonus.status = "paid"; bonus.save(); messages.success(request, "Bonus/insentif ditanda dibayar.")
+        if request.headers.get("HX-Request") == "true":
+            return _bonus_table_response(request)
     return redirect("bonus_list")
 
 @login_required

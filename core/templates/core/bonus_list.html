@@ -1,39 +1,48 @@
 {% extends "core/base.html" %}
 {% block title %}Bonus & Insentif - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Bonus & Insentif</h1><p class="muted">Jumlah dipaparkan: RM {{ total|floatformat:2 }}</p></div><a class="btn btn-primary" href="{% url 'bonus_add' %}">+ Tambah</a></div>
+<div class="page-head"><div><h1>Bonus & Insentif</h1><p class="muted">Jumlah dipaparkan: RM <span id="bonusTotal">{{ total|floatformat:2 }}</span></p></div><a class="btn btn-primary" href="{% url 'bonus_add' %}">+ Tambah</a></div>
 <div class="card">
     <div class="tabs">
-        <a href="{% url 'bonus_list' %}" class="{% if not status and not category %}active{% endif %}">Semua</a>
-        <a href="?status=pending" class="{% if status == 'pending' %}active{% endif %}">Menunggu</a>
-        <a href="?status=approved" class="{% if status == 'approved' %}active{% endif %}">Diluluskan</a>
-        <a href="?status=paid" class="{% if status == 'paid' %}active{% endif %}">Dibayar</a>
-        <a href="?category=bonus" class="{% if category == 'bonus' %}active{% endif %}">Bonus</a>
-        <a href="?category=incentive" class="{% if category == 'incentive' %}active{% endif %}">Insentif</a>
+        <a href="{% url 'bonus_list' %}" hx-get="{% url 'bonus_list' %}" hx-target="#bonusTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if not status and not category %}active{% endif %}">Semua</a>
+        <a href="?status=pending" hx-get="{% url 'bonus_list' %}?status=pending" hx-target="#bonusTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'pending' %}active{% endif %}">Menunggu</a>
+        <a href="?status=approved" hx-get="{% url 'bonus_list' %}?status=approved" hx-target="#bonusTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'approved' %}active{% endif %}">Diluluskan</a>
+        <a href="?status=paid" hx-get="{% url 'bonus_list' %}?status=paid" hx-target="#bonusTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'paid' %}active{% endif %}">Dibayar</a>
+        <a href="?category=bonus" hx-get="{% url 'bonus_list' %}?category=bonus" hx-target="#bonusTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if category == 'bonus' %}active{% endif %}">Bonus</a>
+        <a href="?category=incentive" hx-get="{% url 'bonus_list' %}?category=incentive" hx-target="#bonusTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if category == 'incentive' %}active{% endif %}">Insentif</a>
     </div>
-    <table class="table table-hover align-middle">
-        <thead><tr><th>Pekerja</th><th>Kategori</th><th>Jenis</th><th>Tajuk</th><th>Bulan</th><th>Jumlah</th><th>Status</th><th>Tindakan</th></tr></thead>
-        <tbody>
-        {% for b in bonuses %}
-            <tr>
-                <td>{{ b.employee.full_name }}</td>
-                <td>{{ b.get_category_display }}</td>
-                <td>{{ b.get_bonus_type_display }}</td>
-                <td>{{ b.title }}</td>
-                <td>{{ b.period|date:"M Y" }}</td>
-                <td>RM {{ b.amount|floatformat:2 }}</td>
-                <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
-                <td class="actions">
-                    {% if b.status == 'pending' %}
-                    <form method="post" action="{% url 'bonus_approve' b.pk %}">{% csrf_token %}<button class="btn btn-link link-btn text-success">Lulus</button></form>
-                    <form method="post" action="{% url 'bonus_reject' b.pk %}">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Tolak</button></form>
-                    {% elif b.status == 'approved' %}
-                    <form method="post" action="{% url 'bonus_mark_paid' b.pk %}">{% csrf_token %}<button class="btn btn-link link-btn">Tanda Dibayar</button></form>
-                    {% else %}-{% endif %}
-                </td>
-            </tr>
-        {% empty %}<tr><td colspan="8">Tiada rekod bonus atau insentif.</td></tr>{% endfor %}
-        </tbody>
-    </table>
+    <div id="bonusTableWrap">
+        {% include "core/partials/bonus_table.html" %}
+    </div>
 </div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function syncBonusTabs() {
+    var params = new URLSearchParams(window.location.search);
+    var curStatus = params.get('status') || '';
+    var curCategory = params.get('category') || '';
+    document.querySelectorAll('.tabs a').forEach(function (a) {
+        var href = a.getAttribute('href') || '';
+        var s = '', c = '';
+        try { var u = new URL(href, window.location.origin); s = u.searchParams.get('status') || ''; c = u.searchParams.get('category') || ''; } catch (e) {}
+        a.classList.toggle('active', s === curStatus && c === curCategory);
+    });
+}
+function syncBonusTotal() {
+    var el = document.getElementById('bonusTotal');
+    if (!el) return;
+    var total = 0;
+    document.querySelectorAll('#bonusTableWrap tbody tr').forEach(function (tr) {
+        var cell = tr.cells && tr.cells[5];
+        if (!cell) return;
+        var n = parseFloat((cell.textContent || '').replace(/[^0-9.\-]/g, ''));
+        if (!isNaN(n)) total += n;
+    });
+    el.textContent = total.toFixed(2);
+}
+document.addEventListener('htmx:afterSwap', function (e) {
+    if (e.detail.target && e.detail.target.id === 'bonusTableWrap') { syncBonusTabs(); syncBonusTotal(); }
+});
+</script>
 {% endblock %}

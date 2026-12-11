@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="{% asset 'core/style.css' %}">
 {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% if user.is_authenticated %}
 {% with p=request.rbac %}{% unread_count as unread %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark d-lg-none">
@@ -109,6 +109,8 @@
 })();
 </script>
 {% else %}{% block auth_content %}{% endblock %}{% endif %}
+<!-- HTMX 2.0.4 dipasang secara lokal. Kemas kini separa tanpa muat semula halaman penuh. -->
+<script src="{% asset 'htmx/htmx.min.js' %}"></script>
 <script src="{% asset 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
 {% block extra_scripts %}{% endblock %}
 </body>

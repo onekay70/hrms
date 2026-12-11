@@ -7,41 +7,19 @@
 {% endblock %}
 {% block content %}
 <div class="page-head">
-    <div><h1>Claim</h1><p class="muted">Jumlah dipaparkan: RM {{ total|floatformat:2 }}</p></div>
+    <div><h1>Claim</h1><p class="muted">Jumlah dipaparkan: RM <span id="claimTotal">{{ total|floatformat:2 }}</span></p></div>
     <a class="btn btn-primary" href="{% url 'claim_add' %}">+ Hantar Claim</a>
 </div>
 <div class="card">
     <div class="tabs">
-        <a href="{% url 'claim_list' %}" class="{% if not status %}active{% endif %}">Semua</a>
-        <a href="?status=pending" class="{% if status == 'pending' %}active{% endif %}">Menunggu</a>
-        <a href="?status=approved" class="{% if status == 'approved' %}active{% endif %}">Diluluskan</a>
-        <a href="?status=rejected" class="{% if status == 'rejected' %}active{% endif %}">Ditolak</a>
-        <a href="?status=paid" class="{% if status == 'paid' %}active{% endif %}">Dibayar</a>
+        <a href="{% url 'claim_list' %}" hx-get="{% url 'claim_list' %}" hx-target="#claimTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if not status %}active{% endif %}">Semua</a>
+        <a href="?status=pending" hx-get="{% url 'claim_list' %}?status=pending" hx-target="#claimTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'pending' %}active{% endif %}">Menunggu</a>
+        <a href="?status=approved" hx-get="{% url 'claim_list' %}?status=approved" hx-target="#claimTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'approved' %}active{% endif %}">Diluluskan</a>
+        <a href="?status=rejected" hx-get="{% url 'claim_list' %}?status=rejected" hx-target="#claimTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'rejected' %}active{% endif %}">Ditolak</a>
+        <a href="?status=paid" hx-get="{% url 'claim_list' %}?status=paid" hx-target="#claimTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'paid' %}active{% endif %}">Dibayar</a>
     </div>
-    <div class="table-responsive">
-    <table id="claimTable" class="table table-hover align-middle mb-0 datatable" data-order="[2, 'desc']">
-        <thead><tr><th>Pekerja</th><th>Jenis</th><th>Tarikh</th><th>Jumlah</th><th data-orderable="false">Resit</th><th>Status</th><th data-orderable="false">Tindakan</th></tr></thead>
-        <tbody>
-        {% for c in claims %}
-            <tr>
-                <td>{{ c.employee.full_name }}<br><small>{{ c.description|truncatechars:40 }}</small></td>
-                <td>{{ c.claim_type.name }}</td>
-                <td data-order="{{ c.claim_date|date:'Y-m-d' }}">{{ c.claim_date }}</td>
-                <td data-order="{{ c.amount|floatformat:2 }}">RM {{ c.amount|floatformat:2 }}</td>
-                <td>{% if c.receipt %}<a href="{{ c.receipt.url }}" target="_blank">Lihat</a>{% else %}-{% endif %}</td>
-                <td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td>
-                <td class="actions">
-                    {% if c.status == 'pending' %}
-                    <form method="post" action="{% url 'claim_approve' c.pk %}">{% csrf_token %}<button class="btn btn-link link-btn text-success">Lulus</button></form>
-                    <form method="post" action="{% url 'claim_reject' c.pk %}">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Tolak</button></form>
-                    {% elif c.status == 'approved' %}
-                    <form method="post" action="{% url 'claim_mark_paid' c.pk %}">{% csrf_token %}<button class="btn btn-link link-btn">Tanda Dibayar</button></form>
-                    {% else %}-{% endif %}
-                </td>
-            </tr>
-        {% empty %}<tr><td colspan="7">Tiada claim.</td></tr>{% endfor %}
-        </tbody>
-    </table>
+    <div id="claimTableWrap">
+        {% include "core/partials/claim_table.html" %}
     </div>
 </div>
 {% endblock %}
@@ -50,12 +28,41 @@
 <script src="{% asset 'datatables/js/dataTables.min.js' %}"></script>
 <script src="{% asset 'datatables/js/dataTables.bootstrap5.min.js' %}"></script>
 <script>
-new DataTable('#claimTable', {
-    language: {url: '{% asset 'datatables/js/ms.json' %}'},
-    pageLength: 25,
-    lengthMenu: [10, 25, 50, 100, -1],
-    layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'},
-    columns: [null, null, {type: 'date'}, {type: 'num'}, null, null, null]
+function initClaimTable() {
+    var table = document.querySelector('#claimTable');
+    if (!table || !window.DataTable) return;
+    if ($.fn.DataTable.isDataTable(table)) { $(table).DataTable().destroy(); }
+    new DataTable('#claimTable', {
+        language: {url: '{% asset 'datatables/js/ms.json' %}'},
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100, -1],
+        layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'},
+        columns: [null, null, {type: 'date'}, {type: 'num'}, null, null, null]
+    });
+}
+initClaimTable();
+function syncClaimTabs() {
+    var params = new URLSearchParams(window.location.search);
+    var current = params.get('status') || '';
+    document.querySelectorAll('.tabs a').forEach(function (a) {
+        var href = a.getAttribute('href') || '';
+        var val = '';
+        try { val = new URL(href, window.location.origin).searchParams.get('status') || ''; } catch (e) {}
+        a.classList.toggle('active', val === current);
+    });
+}
+function syncClaimTotal() {
+    var el = document.getElementById('claimTotal');
+    if (!el) return;
+    var total = 0;
+    document.querySelectorAll('#claimTable tbody tr').forEach(function (tr) {
+        var cell = tr.cells && tr.cells[3];
+        if (cell && cell.dataset && cell.dataset.order && !isNaN(parseFloat(cell.dataset.order))) total += parseFloat(cell.dataset.order);
+    });
+    el.textContent = total.toFixed(2);
+}
+document.addEventListener('htmx:afterSwap', function (e) {
+    if (e.detail.target && e.detail.target.id === 'claimTableWrap') { syncClaimTabs(); initClaimTable(); syncClaimTotal(); }
 });
 </script>
 {% endblock %}

@@ -1,0 +1,26 @@
+{% load assets %}
+<div class="table-responsive">
+    <table id="claimTable" class="table table-hover align-middle mb-0 datatable" data-order="[2, 'desc']">
+        <thead><tr><th>Pekerja</th><th>Jenis</th><th>Tarikh</th><th>Jumlah</th><th data-orderable="false">Resit</th><th>Status</th><th data-orderable="false">Tindakan</th></tr></thead>
+        <tbody>
+        {% for c in claims %}
+            <tr>
+                <td>{{ c.employee.full_name }}<br><small>{{ c.description|truncatechars:40 }}</small></td>
+                <td>{{ c.claim_type.name }}</td>
+                <td data-order="{{ c.claim_date|date:'Y-m-d' }}">{{ c.claim_date }}</td>
+                <td data-order="{{ c.amount|floatformat:2 }}">RM {{ c.amount|floatformat:2 }}</td>
+                <td>{% if c.receipt %}<a href="{{ c.receipt.url }}" target="_blank">Lihat</a>{% else %}-{% endif %}</td>
+                <td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td>
+                <td class="actions">
+                    {% if c.status == 'pending' %}
+                    <form method="post" action="{% url 'claim_approve' c.pk %}" hx-post="{% url 'claim_approve' c.pk %}" hx-target="#claimTableWrap" hx-swap="innerHTML">{% csrf_token %}{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}<button class="btn btn-link link-btn text-success">Lulus</button></form>
+                    <form method="post" action="{% url 'claim_reject' c.pk %}" hx-post="{% url 'claim_reject' c.pk %}" hx-target="#claimTableWrap" hx-swap="innerHTML">{% csrf_token %}{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}<button class="btn btn-link link-btn text-danger">Tolak</button></form>
+                    {% elif c.status == 'approved' %}
+                    <form method="post" action="{% url 'claim_mark_paid' c.pk %}" hx-post="{% url 'claim_mark_paid' c.pk %}" hx-target="#claimTableWrap" hx-swap="innerHTML">{% csrf_token %}{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}<button class="btn btn-link link-btn">Tanda Dibayar</button></form>
+                    {% else %}-{% endif %}
+                </td>
+            </tr>
+        {% empty %}<tr><td colspan="7">Tiada claim.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>

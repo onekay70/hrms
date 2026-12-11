@@ -12,32 +12,13 @@
 </div>
 <div class="card">
     <div class="tabs">
-        <a href="{% url 'leave_list' %}" class="{% if not status %}active{% endif %}">Semua</a>
-        <a href="?status=pending" class="{% if status == 'pending' %}active{% endif %}">Menunggu</a>
-        <a href="?status=approved" class="{% if status == 'approved' %}active{% endif %}">Diluluskan</a>
-        <a href="?status=rejected" class="{% if status == 'rejected' %}active{% endif %}">Ditolak</a>
+        <a href="{% url 'leave_list' %}" hx-get="{% url 'leave_list' %}" hx-target="#leaveTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if not status %}active{% endif %}">Semua</a>
+        <a href="?status=pending" hx-get="{% url 'leave_list' %}?status=pending" hx-target="#leaveTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'pending' %}active{% endif %}">Menunggu</a>
+        <a href="?status=approved" hx-get="{% url 'leave_list' %}?status=approved" hx-target="#leaveTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'approved' %}active{% endif %}">Diluluskan</a>
+        <a href="?status=rejected" hx-get="{% url 'leave_list' %}?status=rejected" hx-target="#leaveTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if status == 'rejected' %}active{% endif %}">Ditolak</a>
     </div>
-    <div class="table-responsive">
-    <table id="leaveTable" class="table table-hover align-middle mb-0 datatable" data-order="[2, 'desc']">
-        <thead><tr><th>Pekerja</th><th>Jenis</th><th>Tarikh</th><th>Hari</th><th>Status</th><th data-orderable="false">Tindakan</th></tr></thead>
-        <tbody>
-        {% for leave in leaves %}
-            <tr>
-                <td>{{ leave.employee.full_name }}</td>
-                <td>{{ leave.get_leave_type_display }}</td>
-                <td data-order="{{ leave.start_date|date:'Y-m-d' }}">{{ leave.start_date }} - {{ leave.end_date }}</td>
-                <td data-order="{{ leave.total_days }}">{{ leave.total_days }}</td>
-                <td><span class="badge {{ leave.status }}">{{ leave.get_status_display }}</span></td>
-                <td class="actions">
-                    {% if leave.status == 'pending' %}
-                    <form method="post" action="{% url 'leave_approve' leave.pk %}">{% csrf_token %}<button class="btn btn-link link-btn text-success">Lulus</button></form>
-                    <form method="post" action="{% url 'leave_reject' leave.pk %}">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Tolak</button></form>
-                    {% else %}-{% endif %}
-                </td>
-            </tr>
-        {% empty %}<tr><td colspan="6">Tiada permohonan cuti.</td></tr>{% endfor %}
-        </tbody>
-    </table>
+    <div id="leaveTableWrap">
+        {% include "core/partials/leave_table.html" %}
     </div>
 </div>
 {% endblock %}
@@ -46,12 +27,31 @@
 <script src="{% asset 'datatables/js/dataTables.min.js' %}"></script>
 <script src="{% asset 'datatables/js/dataTables.bootstrap5.min.js' %}"></script>
 <script>
-new DataTable('#leaveTable', {
-    language: {url: '{% asset 'datatables/js/ms.json' %}'},
-    pageLength: 25,
-    lengthMenu: [10, 25, 50, 100, -1],
-    layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'},
-    columns: [null, null, {type: 'date'}, {type: 'num'}, null, null]
+function initLeaveTable() {
+    var table = document.querySelector('#leaveTable');
+    if (!table || !window.DataTable) return;
+    if ($.fn.DataTable.isDataTable(table)) { $(table).DataTable().destroy(); }
+    new DataTable('#leaveTable', {
+        language: {url: '{% asset 'datatables/js/ms.json' %}'},
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100, -1],
+        layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'},
+        columns: [null, null, {type: 'date'}, {type: 'num'}, null, null]
+    });
+}
+initLeaveTable();
+function syncLeaveTabs() {
+    var params = new URLSearchParams(window.location.search);
+    var current = params.get('status') || '';
+    document.querySelectorAll('.tabs a').forEach(function (a) {
+        var href = a.getAttribute('href') || '';
+        var val = '';
+        try { val = new URL(href, window.location.origin).searchParams.get('status') || ''; } catch (e) {}
+        a.classList.toggle('active', val === current);
+    });
+}
+document.addEventListener('htmx:afterSwap', function (e) {
+    if (e.detail.target && e.detail.target.id === 'leaveTableWrap') { syncLeaveTabs(); initLeaveTable(); }
 });
 </script>
 {% endblock %}

@@ -19,8 +19,10 @@ def snapshot(instance):
         value = getattr(instance, field.attname, None)
         if isinstance(value, (Decimal, date, datetime, time, UUID)):
             value = str(value)
+        elif hasattr(value, "name"):
+            # FieldFile (contoh: resit claim) tidak boleh JSON. Simpan nama fail sahaja.
+            value = str(getattr(value, "name", "") or "")
         data[field.name] = value
-    return data
 
 
 def write_log(instance, action, old_values=None, new_values=None):
