@@ -3,8 +3,8 @@
 {% block content %}
 <div class="page-head"><div><h1>Cuti Saya</h1><p class="muted">Baki tahunan: {{ employee.annual_leave_balance }} hari · Baki sakit: {{ employee.sick_leave_balance }} hari</p></div></div>
 <div class="grid-2">
-    <div class="card"><h2>Mohon Cuti</h2><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Hantar Permohonan</button></form></div>
-    <div class="card"><h2>Sejarah Cuti</h2><table><thead><tr><th>Jenis</th><th>Tarikh</th><th>Hari</th><th>Status</th></tr></thead><tbody>
+    <div class="card"><h2>Mohon Cuti</h2><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error text-danger small">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn btn-primary" type="submit">Hantar Permohonan</button></form></div>
+    <div class="card"><h2>Sejarah Cuti</h2><table class="table table-hover align-middle"><thead><tr><th>Jenis</th><th>Tarikh</th><th>Hari</th><th>Status</th></tr></thead><tbody>
     {% for l in leaves %}<tr><td>{{ l.get_leave_type_display }}</td><td>{{ l.start_date }} - {{ l.end_date }}</td><td>{{ l.total_days }}</td><td><span class="badge {{ l.status }}">{{ l.get_status_display }}</span></td></tr>
     {% empty %}<tr><td colspan="4">Tiada permohonan.</td></tr>{% endfor %}</tbody></table></div>
 </div>

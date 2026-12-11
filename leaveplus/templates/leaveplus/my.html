@@ -4,11 +4,11 @@
 <div class="page-head"><div><h1>Cuti Khas</h1><p class="muted">Cuti bersalin, paterniti, tanpa gaji dan bawa hadapan</p></div></div>
 {% if not linked %}<div class="card"><p>Akaun anda belum dipautkan kepada rekod pekerja.</p></div>{% else %}
 <div class="card form-card"><h2>Mohon Cuti</h2><p class="muted">Baki bawa hadapan sah: <strong>{{ carry }} hari</strong></p>
-<form method="post" enctype="multipart/form-data">{% csrf_token %}{% if form.non_field_errors %}<div class="alert error">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
-{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}
-<button class="btn primary" type="submit">Hantar</button></form></div>
-<div class="card"><table><thead><tr><th>Jenis</th><th>Tempoh</th><th>Hari</th><th>Status</th><th></th></tr></thead><tbody>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error text-danger small">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}
+<button class="btn btn-primary" type="submit">Hantar</button></form></div>
+<div class="card"><table class="table table-hover align-middle"><thead><tr><th>Jenis</th><th>Tempoh</th><th>Hari</th><th>Status</th><th></th></tr></thead><tbody>
 {% for r in requests %}<tr><td>{{ r.policy.name }}</td><td>{{ r.start_date }} - {{ r.end_date }}</td><td>{{ r.days }}</td><td><span class="badge {% if r.status == 'approved' %}approved{% elif r.status == 'rejected' %}rejected{% else %}pending{% endif %}">{{ r.get_status_display }}</span></td>
-<td>{% if r.status == 'pending' %}<form method="post" action="{% url 'leaveplus:cancel' r.pk %}" style="display:inline">{% csrf_token %}<button class="link-btn danger">Batal</button></form>{% endif %}</td></tr>
+<td>{% if r.status == 'pending' %}<form method="post" action="{% url 'leaveplus:cancel' r.pk %}" style="display:inline">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Batal</button></form>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="5">Tiada permohonan.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% endblock %}

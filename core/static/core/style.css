@@ -1,8 +1,18 @@
-* { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f3f5f9; color: #1f2937; }
-a { color: #2563eb; text-decoration: none; }
-.layout { display: flex; min-height: 100vh; }
-.sidebar { width: 230px; background: #111827; color: #e5e7eb; padding: 24px 16px; display: flex; flex-direction: column; }
+/* Gaya aplikasi di atas Bootstrap 5.3.9.
+   Semua templat kini guna kelas Bootstrap (btn-primary, alert-danger, table).
+   Kelas lama .btn.primary / .alert.error sudah dibuang dari templat;
+   peraturan di bawah hanya untuk .badge status dan susunan menu sisi. */
+
+body { background: #f3f5f9; color: #1f2937; }
+a { text-decoration: none; }
+
+.layout { display: flex; min-height: calc(100vh - 57px); }
+.sidebar { width: 250px; flex: 0 0 250px; background: #111827; color: #e5e7eb; padding: 24px 16px; display: flex; flex-direction: column; }
+@media (max-width: 991.98px) {
+    .layout { display: block; min-height: 0; }
+    .sidebar { width: 300px; max-width: 85vw; }
+    .sidebar .offcanvas-header { padding-bottom: 0; }
+}
 .brand { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 28px; letter-spacing: 1px; }
 .sidebar nav { display: flex; flex-direction: column; gap: 8px; }
 .sidebar nav a { color: #cbd5e1; padding: 10px 12px; border-radius: 8px; }
@@ -14,60 +24,56 @@ a { color: #2563eb; text-decoration: none; }
 .nav-group summary::after { content: "\25B8"; float: right; }
 .nav-group[open] summary::after { content: "\25BE"; }
 .nav-group .nav-links { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 6px; }
-.user-box { margin-top: auto; padding-top: 20px; border-top: 1px solid #374151; font-size: 14px; }
-.main { flex: 1; padding: 30px; max-width: 1200px; }
-h1 { margin: 0 0 4px; font-size: 26px; }
-h2 { font-size: 17px; margin-top: 0; }
-.muted { color: #6b7280; margin: 0; font-size: 14px; }
-.page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; gap: 16px; }
-.card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 20px; }
+.user-box { margin-top: auto; padding-top: 20px; border-top: 1px solid #374151; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.user-box .link-btn { color: #cbd5e1; }
+.main { flex: 1; min-width: 0; width: 100%; max-width: 1200px; padding: 30px; }
+
+.page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; gap: 16px; flex-wrap: wrap; }
+.page-head h1 { margin: 0 0 4px; }
+.muted { color: #6b7280; font-size: 14px; margin-bottom: 0; }
+
+.card { border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 20px; }
+/* Kad tanpa .card-body (templat lama) masih perlukan padding dalam. */
+.card:not(:has(> .card-body)) { padding: 1.25rem; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
-.stat { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.stat { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.08); }
 .stat span { display: block; color: #6b7280; font-size: 13px; margin-bottom: 8px; }
 .stat strong { font-size: 28px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; }
-td { padding: 12px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-tr:last-child td { border-bottom: none; }
-.badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; background: #e5e7eb; }
-.badge.active, .badge.approved { background: #dcfce7; color: #166534; }
-.badge.pending, .badge.probation { background: #fef3c7; color: #92400e; }
-.badge.rejected, .badge.resigned { background: #fee2e2; color: #991b1b; }
-.btn { display: inline-block; padding: 9px 14px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; cursor: pointer; font-size: 14px; }
-.btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
-.btn.full { width: 100%; margin-top: 14px; }
-.link-btn { background: none; border: none; color: #2563eb; cursor: pointer; padding: 0; font-size: 14px; }
-.link-btn.danger { color: #dc2626; }
-.link-btn.success { color: #16a34a; }
-.actions { display: flex; gap: 12px; align-items: center; }
+
+/* Warna status untuk .badge.<status> — bukan kelas Bootstrap. */
+.badge.active, .badge.approved, .badge.completed, .badge.paid { background: #dcfce7; color: #166534; }
+.badge.pending, .badge.probation, .badge.draft, .badge.self_review { background: #fef3c7; color: #92400e; }
+.badge.rejected, .badge.resigned, .badge.rejected_status { background: #fee2e2; color: #991b1b; }
+.link-btn { background: none; border: none; color: #0d6efd; cursor: pointer; padding: 0; font-size: 14px; text-decoration: none; }
+.link-btn:hover { color: #0a58ca; text-decoration: underline; }
+.link-btn.danger { color: #dc3545; }
+.link-btn.success { color: #198754; }
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .actions form { margin: 0; }
-.searchbar { display: flex; gap: 10px; margin-bottom: 14px; }
-.searchbar input { flex: 1; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; }
-.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.searchbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.searchbar input { flex: 1; min-width: 180px; padding: 9px 12px; border: 1px solid #dee2e6; border-radius: 8px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
 .tabs a { padding: 7px 12px; border-radius: 8px; color: #4b5563; font-size: 14px; }
-.tabs a.active { background: #eef2ff; color: #2563eb; font-weight: 600; }
+.tabs a.active { background: #eef2ff; color: #0d6efd; font-weight: 600; }
 .inline-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.inline-form select { flex: 1; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; }
+.inline-form select, .inline-form input { flex: 1; min-width: 140px; padding: 9px 12px; border: 1px solid #dee2e6; border-radius: 8px; }
 .form-card { max-width: 640px; }
 .field { margin-bottom: 14px; }
 .field label { display: block; font-size: 14px; margin-bottom: 5px; font-weight: 500; }
-.field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
-.form-actions { display: flex; gap: 10px; margin-top: 20px; }
-.field-error { color: #dc2626; font-size: 13px; margin-top: 4px; }
-.alert { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; }
-.alert.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #111827; }
-.login-card { width: 360px; padding: 32px; }
+.field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border: 1px solid #dee2e6; border-radius: 8px; font-size: 14px; }
+.form-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.field-error { color: #dc3545; font-size: 13px; margin-top: 4px; }
+.field input:not([type="checkbox"]):not([type="radio"]), .field select, .field textarea { width: 100%; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #111827; padding: 16px; }
+.login-card { width: 360px; max-width: 100%; padding: 32px; margin-bottom: 0; }
 .login-card h1 { margin-bottom: 4px; }
-.login-card label { display: block; margin: 14px 0 5px; font-size: 14px; }
-.login-card input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; }
+.login-card label { display: block; margin: 14px 0 5px; font-size: 14px; font-weight: 500; }
+.login-card input { width: 100%; padding: 10px 12px; border: 1px solid #dee2e6; border-radius: 8px; }
+.bar { background: #e5e7eb; border-radius: 6px; height: 10px; overflow: hidden; }
+.bar > span { display: block; background: #0d6efd; height: 100%; }
+
 @media (max-width: 900px) {
-    .layout { flex-direction: column; }
-    .sidebar { width: 100%; padding: 16px; }
-    .sidebar nav { flex-direction: row; flex-wrap: wrap; }
-    .nav-group { width: 100%; }
-    .nav-group .nav-links { flex-direction: row; flex-wrap: wrap; }
     .main { padding: 20px; }
     .card { overflow-x: auto; }
     .inline-form > * { flex: 1 1 45%; min-width: max-content; }

@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% block title %}Bonus & Insentif - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Bonus & Insentif</h1><p class="muted">Jumlah dipaparkan: RM {{ total|floatformat:2 }}</p></div><a class="btn primary" href="{% url 'bonus_add' %}">+ Tambah</a></div>
+<div class="page-head"><div><h1>Bonus & Insentif</h1><p class="muted">Jumlah dipaparkan: RM {{ total|floatformat:2 }}</p></div><a class="btn btn-primary" href="{% url 'bonus_add' %}">+ Tambah</a></div>
 <div class="card">
     <div class="tabs">
         <a href="{% url 'bonus_list' %}" class="{% if not status and not category %}active{% endif %}">Semua</a>
@@ -11,7 +11,7 @@
         <a href="?category=bonus" class="{% if category == 'bonus' %}active{% endif %}">Bonus</a>
         <a href="?category=incentive" class="{% if category == 'incentive' %}active{% endif %}">Insentif</a>
     </div>
-    <table>
+    <table class="table table-hover align-middle">
         <thead><tr><th>Pekerja</th><th>Kategori</th><th>Jenis</th><th>Tajuk</th><th>Bulan</th><th>Jumlah</th><th>Status</th><th>Tindakan</th></tr></thead>
         <tbody>
         {% for b in bonuses %}
@@ -25,10 +25,10 @@
                 <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
                 <td class="actions">
                     {% if b.status == 'pending' %}
-                    <form method="post" action="{% url 'bonus_approve' b.pk %}">{% csrf_token %}<button class="link-btn success">Lulus</button></form>
-                    <form method="post" action="{% url 'bonus_reject' b.pk %}">{% csrf_token %}<button class="link-btn danger">Tolak</button></form>
+                    <form method="post" action="{% url 'bonus_approve' b.pk %}">{% csrf_token %}<button class="btn btn-link link-btn text-success">Lulus</button></form>
+                    <form method="post" action="{% url 'bonus_reject' b.pk %}">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Tolak</button></form>
                     {% elif b.status == 'approved' %}
-                    <form method="post" action="{% url 'bonus_mark_paid' b.pk %}">{% csrf_token %}<button class="link-btn">Tanda Dibayar</button></form>
+                    <form method="post" action="{% url 'bonus_mark_paid' b.pk %}">{% csrf_token %}<button class="btn btn-link link-btn">Tanda Dibayar</button></form>
                     {% else %}-{% endif %}
                 </td>
             </tr>

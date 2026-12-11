@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>{{ title }}</h1></div><a class="btn" href="{% url 'statutory:home' %}">Kembali</a></div>
-<div class="card form-card"><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Simpan</button></form></div>
+<div class="page-head"><div><h1>{{ title }}</h1></div><a class="btn btn-outline-secondary" href="{% url 'statutory:home' %}">Kembali</a></div>
+<div class="card form-card"><form method="post">{% csrf_token %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error text-danger small">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn btn-primary" type="submit">Simpan</button></form></div>
 {% endblock %}

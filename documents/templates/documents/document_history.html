@@ -1,8 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}Sejarah Versi - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Sejarah Versi</h1><p class="muted">{{ document.employee.full_name }} — {{ document.title }}</p></div><a class="btn primary" href="{% url 'documents:document_new_version' document.pk %}">+ Versi Baru</a></div>
-<div class="card"><table>
+<div class="page-head"><div><h1>Sejarah Versi</h1><p class="muted">{{ document.employee.full_name }} — {{ document.title }}</p></div><a class="btn btn-primary" href="{% url 'documents:document_new_version' document.pk %}">+ Versi Baru</a></div>
+<div class="card"><table class="table table-hover align-middle">
     <thead><tr><th>Versi</th><th>Fail</th><th>Dikeluarkan</th><th>Luput</th><th>Dimuat Naik</th><th>Oleh</th><th></th></tr></thead>
     <tbody>{% for v in versions %}<tr>
         <td>v{{ v.version_number }}{% if v.version_number == document.version %} <span class="badge approved">Semasa</span>{% endif %}</td>

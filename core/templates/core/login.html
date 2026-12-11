@@ -3,16 +3,22 @@
 {% block auth_content %}
 <div class="login-wrap">
     <div class="card login-card">
-        <h1>HRMS</h1>
-        <p class="muted">Sistem pengurusan sumber manusia</p>
-        <form method="post">
-            {% csrf_token %}
-            <label>Username</label>
-            <input type="text" name="username" required autofocus>
-            <label>Password</label>
-            <input type="password" name="password" required>
-            <button class="btn primary full" type="submit">Login</button>
-        </form>
+        <div class="card-body">
+            <h1>HRMS</h1>
+            <p class="muted">Sistem pengurusan sumber manusia</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="id_username">Username</label>
+                    <input class="form-control" type="text" name="username" id="id_username" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="id_password">Password</label>
+                    <input class="form-control" type="password" name="password" id="id_password" required>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Login</button>
+            </form>
+        </div>
     </div>
 </div>
 {% endblock %}

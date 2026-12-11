@@ -1,8 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}Payslip - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Payslip</h1><p class="muted">{{ payroll.month|date:"F Y" }}</p></div><button class="btn" onclick="window.print()">Cetak</button></div>
-<div class="card form-card"><h2>{{ payroll.employee.full_name }}</h2><p class="muted">{{ payroll.employee.emp_no }} · {{ payroll.employee.job_title }}</p><hr style="border:none;border-top:1px solid #e5e7eb;margin:18px 0;"><table>
+<div class="page-head"><div><h1>Payslip</h1><p class="muted">{{ payroll.month|date:"F Y" }}</p></div><button class="btn btn-outline-secondary" onclick="window.print()">Cetak</button></div>
+<div class="card form-card"><h2>{{ payroll.employee.full_name }}</h2><p class="muted">{{ payroll.employee.emp_no }} · {{ payroll.employee.job_title }}</p><hr style="border:none;border-top:1px solid #e5e7eb;margin:18px 0;"><table class="table table-hover align-middle">
 <tr><td>Gaji Asas</td><td style="text-align:right">RM {{ payroll.basic_salary|floatformat:2 }}</td></tr>
 <tr><td>Elaun</td><td style="text-align:right">RM {{ payroll.allowance|floatformat:2 }}</td></tr>
 <tr><td>Overtime</td><td style="text-align:right">RM {{ payroll.overtime|floatformat:2 }}</td></tr>

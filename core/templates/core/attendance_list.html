@@ -7,10 +7,10 @@
 <div class="grid-2">
     <div class="card">
         <h2>Check-in Pekerja</h2>
-        <form method="post" action="{% url 'attendance_check_in' %}" class="inline-form">
+        <form method="post" action="{% url 'attendance_check_in' %}" class="inline-form d-flex gap-2 flex-wrap align-items-center">
             {% csrf_token %}
             {{ form.employee }}
-            <button class="btn primary" type="submit">Check-in</button>
+            <button class="btn btn-primary" type="submit">Check-in</button>
         </form>
     </div>
     <div class="card">
@@ -20,7 +20,7 @@
 </div>
 <div class="card">
     <h2>Rekod Hari Ini</h2>
-    <table>
+    <table class="table table-hover align-middle">
         <thead><tr><th>Pekerja</th><th>Check-in</th><th>Check-out</th><th>Tindakan</th></tr></thead>
         <tbody>
         {% for record in records %}
@@ -30,7 +30,7 @@
                 <td>{{ record.check_out|default:"-" }}</td>
                 <td>
                     {% if not record.check_out %}
-                    <form method="post" action="{% url 'attendance_check_out' record.pk %}">{% csrf_token %}<button class="link-btn">Check-out</button></form>
+                    <form method="post" action="{% url 'attendance_check_out' record.pk %}">{% csrf_token %}<button class="btn btn-link link-btn">Check-out</button></form>
                     {% else %}<span class="badge approved">Selesai</span>{% endif %}
                 </td>
             </tr>

@@ -3,8 +3,8 @@
 {% block content %}
 <div class="page-head"><div><h1>Kelulusan Cuti Khas</h1></div></div>
 <div class="card"><div class="tabs"><a href="?status=pending" class="{% if status == 'pending' %}active{% endif %}">Menunggu</a><a href="?status=approved" class="{% if status == 'approved' %}active{% endif %}">Diluluskan</a><a href="?status=rejected" class="{% if status == 'rejected' %}active{% endif %}">Ditolak</a></div>
-<table><thead><tr><th>Pekerja</th><th>Jenis</th><th>Tempoh</th><th>Hari</th><th>Dokumen</th><th></th></tr></thead><tbody>
+<table class="table table-hover align-middle"><thead><tr><th>Pekerja</th><th>Jenis</th><th>Tempoh</th><th>Hari</th><th>Dokumen</th><th></th></tr></thead><tbody>
 {% for r in items %}<tr><td>{{ r.employee.full_name }}</td><td>{{ r.policy.name }}</td><td>{{ r.start_date }} - {{ r.end_date }}</td><td>{{ r.days }}</td><td>{% if r.attachment %}<a href="{% url 'leaveplus:attachment' r.pk %}">Muat turun</a>{% else %}-{% endif %}</td>
-<td>{% if r.status == 'pending' %}<form method="post" action="{% url 'leaveplus:decide' r.pk %}" style="display:flex;gap:4px">{% csrf_token %}<input name="note" placeholder="Catatan"><button class="btn primary" name="decision" value="approve">Lulus</button><button class="btn" name="decision" value="reject">Tolak</button></form>{% else %}{{ r.get_status_display }}{% endif %}</td></tr>
+<td>{% if r.status == 'pending' %}<form method="post" action="{% url 'leaveplus:decide' r.pk %}" style="display:flex;gap:4px">{% csrf_token %}<input name="note" placeholder="Catatan"><button class="btn btn-primary" name="decision" value="approve">Lulus</button><button class="btn btn-outline-secondary" name="decision" value="reject">Tolak</button></form>{% else %}{{ r.get_status_display }}{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6">Tiada permohonan.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

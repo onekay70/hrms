@@ -2,5 +2,5 @@
 {% block title %}{{ title }} - HRMS{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>{{ title }}</h1><p class="muted">Senarai semak akan dijana daripada templat tugasan</p></div></div>
-<div class="card form-card"><form method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="alert error">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<div class="form-actions"><button class="btn primary" type="submit">Mula</button><a class="btn" href="{% url 'offboarding:offboarding_list' %}">Batal</a></div></form></div>
+<div class="card form-card"><form method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error text-danger small">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<div class="form-actions"><button class="btn btn-primary" type="submit">Mula</button><a class="btn btn-outline-secondary" href="{% url 'offboarding:offboarding_list' %}">Batal</a></div></form></div>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% block title %}Dokumen Saya - HRMS{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Dokumen Saya</h1><p class="muted">Dokumen peribadi yang dikongsi oleh HR</p></div></div>
-<div class="card"><table>
+<div class="card"><table class="table table-hover align-middle">
     <thead><tr><th>Tajuk</th><th>Kategori</th><th>Versi</th><th>Tarikh Luput</th><th>Tandatangan</th><th></th></tr></thead>
     <tbody>{% for d in docs %}<tr>
         <td>{{ d.title }}</td><td>{{ d.category.name }}</td><td>v{{ d.version }}</td><td>{{ d.expiry_date|default:"-" }}</td>

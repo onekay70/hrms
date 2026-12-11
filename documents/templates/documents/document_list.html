@@ -1,14 +1,14 @@
 {% extends "core/base.html" %}
 {% block title %}Dokumen Pekerja - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Dokumen Pekerja</h1><p class="muted">Versi, tandatangan dan tarikh luput dokumen</p></div><a class="btn primary" href="{% url 'documents:document_add' %}">+ Muat Naik</a></div>
-<div class="card"><form method="get" class="inline-form">
+<div class="page-head"><div><h1>Dokumen Pekerja</h1><p class="muted">Versi, tandatangan dan tarikh luput dokumen</p></div><a class="btn btn-primary" href="{% url 'documents:document_add' %}">+ Muat Naik</a></div>
+<div class="card"><form method="get" class="inline-form d-flex gap-2 flex-wrap align-items-center">
     <input type="text" name="q" value="{{ q }}" placeholder="Cari pekerja atau tajuk...">
     <select name="category"><option value="">Semua kategori</option>{% for c in categories %}<option value="{{ c.pk }}" {% if category == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
     <select name="status"><option value="">Semua status</option><option value="expired" {% if status == 'expired' %}selected{% endif %}>Luput</option><option value="expiring" {% if status == 'expiring' %}selected{% endif %}>Hampir luput</option><option value="valid" {% if status == 'valid' %}selected{% endif %}>Sah</option></select>
-    <button class="btn" type="submit">Tapis</button>
+    <button class="btn btn-outline-secondary" type="submit">Tapis</button>
 </form></div>
-<div class="card"><table>
+<div class="card"><table class="table table-hover align-middle">
     <thead><tr><th>Pekerja</th><th>Dokumen</th><th>Versi</th><th>Luput</th><th>Tandatangan</th><th>Tindakan</th></tr></thead>
     <tbody>{% for d in docs %}<tr>
         <td>{{ d.employee.full_name }}</td>
@@ -16,7 +16,7 @@
         <td>v{{ d.version }}</td>
         <td>{{ d.expiry_date|default:"-" }}<br>{% if d.expiry_status == 'expired' %}<span class="badge rejected">Luput</span>{% elif d.expiry_status == 'expiring' %}<span class="badge pending">{{ d.days_to_expiry }} hari</span>{% elif d.expiry_status == 'valid' %}<span class="badge approved">Sah</span>{% endif %}</td>
         <td>{% if d.requires_signature %}{% if d.is_signed %}<span class="badge approved">Ditandatangani</span>{% else %}<span class="badge pending">Belum</span>{% endif %}{% else %}-{% endif %}</td>
-        <td class="actions"><a href="{% url 'documents:document_download' d.pk %}">Fail</a><a href="{% url 'documents:document_history' d.pk %}">Sejarah</a><a href="{% url 'documents:document_new_version' d.pk %}">Versi Baru</a><a href="{% url 'documents:document_edit' d.pk %}">Edit</a><form method="post" action="{% url 'documents:document_delete' d.pk %}" onsubmit="return confirm('Padam dokumen ini?')">{% csrf_token %}<button class="link-btn danger">Padam</button></form></td>
+        <td class="actions"><a href="{% url 'documents:document_download' d.pk %}">Fail</a><a href="{% url 'documents:document_history' d.pk %}">Sejarah</a><a href="{% url 'documents:document_new_version' d.pk %}">Versi Baru</a><a href="{% url 'documents:document_edit' d.pk %}">Edit</a><form method="post" action="{% url 'documents:document_delete' d.pk %}" onsubmit="return confirm('Padam dokumen ini?')">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Padam</button></form></td>
     </tr>{% empty %}<tr><td colspan="6">Tiada dokumen.</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

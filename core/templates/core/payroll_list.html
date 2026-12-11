@@ -1,28 +1,52 @@
 {% extends "core/base.html" %}
 {% block title %}Payroll - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Payroll</h1><p class="muted">Gaji bulan {{ month|date:"F Y" }}</p></div><a class="btn" href="{% url 'payroll_bank_export' %}?month={{ month|date:'Y-m' }}">Export Bank CSV</a></div>
-<div class="stats">
-    <div class="stat"><span>Jumlah Kasar</span><strong>RM {{ totals.gross|floatformat:2 }}</strong></div>
-    <div class="stat"><span>Jumlah Bersih</span><strong>RM {{ totals.net|floatformat:2 }}</strong></div>
-    <div class="stat"><span>Bonus / Insentif</span><strong>RM {{ totals.bonus|floatformat:2 }}</strong></div>
-    <div class="stat"><span>Claim</span><strong>RM {{ totals.claims|floatformat:2 }}</strong></div>
+<div class="page-head"><div><h1>Payroll</h1><p class="muted">Gaji bulan {{ month|date:"F Y" }}</p></div><a class="btn btn-outline-secondary" href="{% url 'payroll_bank_export' %}?month={{ month|date:'Y-m' }}">Export Bank CSV</a></div>
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
+    <div class="col"><div class="stat h-100"><span>Jumlah Kasar</span><strong>RM {{ totals.gross|floatformat:2 }}</strong></div></div>
+    <div class="col"><div class="stat h-100"><span>Jumlah Bersih</span><strong>RM {{ totals.net|floatformat:2 }}</strong></div></div>
+    <div class="col"><div class="stat h-100"><span>Bonus / Insentif</span><strong>RM {{ totals.bonus|floatformat:2 }}</strong></div></div>
+    <div class="col"><div class="stat h-100"><span>Claim</span><strong>RM {{ totals.claims|floatformat:2 }}</strong></div></div>
 </div>
-<div class="card"><div class="grid-2">
-    <div><h2>Jana Payroll</h2><form method="post" action="{% url 'payroll_generate' %}" class="inline-form">{% csrf_token %}{{ generate_form.month }}<button class="btn primary" type="submit">Jana</button></form><p class="muted">Bonus/insentif dan claim yang diluluskan untuk bulan berkenaan dimasukkan automatik.</p></div>
-    <div><h2>Tapis Bulan</h2><form method="get" class="inline-form"><input type="month" name="month" value="{{ month|date:'Y-m' }}"><button class="btn" type="submit">Papar</button></form></div>
-</div></div>
-<div class="card"><table>
-    <thead><tr><th>Pekerja</th><th>Kasar</th><th>Bonus</th><th>Claim</th><th>PCB</th><th>Bersih</th><th>Status</th><th></th></tr></thead>
-    <tbody>{% for p in payrolls %}<tr>
-        <td>{{ p.employee.full_name }}<br><small>{{ p.employee.emp_no }}</small></td>
-        <td>RM {{ p.gross_pay|floatformat:2 }}</td>
-        <td>RM {{ p.bonus|floatformat:2 }}</td>
-        <td>RM {{ p.claim_reimbursement|floatformat:2 }}</td>
-        <td>RM {{ p.pcb|floatformat:2 }}</td>
-        <td><strong>RM {{ p.net_pay|floatformat:2 }}</strong></td>
-        <td><span class="badge {{ p.status }}">{{ p.get_status_display }}</span></td>
-        <td class="actions"><a href="{% url 'payroll_edit' p.pk %}">Edit</a><a href="{% url 'payroll_payslip' p.pk %}">Payslip</a></td>
-    </tr>{% empty %}<tr><td colspan="8">Tiada rekod payroll.</td></tr>{% endfor %}</tbody>
-</table></div>
+<div class="card">
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <h2 class="h5">Jana Payroll</h2>
+                <form method="post" action="{% url 'payroll_generate' %}" class="d-flex gap-2 flex-wrap">
+                    {% csrf_token %}
+                    <div class="flex-grow-1">{{ generate_form.month }}</div>
+                    <button class="btn btn-primary" type="submit">Jana</button>
+                </form>
+                <p class="muted mt-2">Bonus/insentif dan claim yang diluluskan untuk bulan berkenaan dimasukkan automatik.</p>
+            </div>
+            <div class="col-12 col-lg-6">
+                <h2 class="h5">Tapis Bulan</h2>
+                <form method="get" class="d-flex gap-2 flex-wrap">
+                    <input class="form-control flex-grow-1" type="month" name="month" value="{{ month|date:'Y-m' }}">
+                    <button class="btn btn-outline-secondary" type="submit">Papar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Pekerja</th><th>Kasar</th><th>Bonus</th><th>Claim</th><th>PCB</th><th>Bersih</th><th>Status</th><th></th></tr></thead>
+                <tbody>{% for p in payrolls %}<tr>
+                    <td>{{ p.employee.full_name }}<br><small class="text-secondary">{{ p.employee.emp_no }}</small></td>
+                    <td>RM {{ p.gross_pay|floatformat:2 }}</td>
+                    <td>RM {{ p.bonus|floatformat:2 }}</td>
+                    <td>RM {{ p.claim_reimbursement|floatformat:2 }}</td>
+                    <td>RM {{ p.pcb|floatformat:2 }}</td>
+                    <td><strong>RM {{ p.net_pay|floatformat:2 }}</strong></td>
+                    <td><span class="badge {{ p.status }}">{{ p.get_status_display }}</span></td>
+                    <td class="actions"><a class="btn btn-sm btn-outline-primary" href="{% url 'payroll_edit' p.pk %}">Edit</a><a class="btn btn-sm btn-outline-secondary" href="{% url 'payroll_payslip' p.pk %}">Payslip</a></td>
+                </tr>{% empty %}<tr><td colspan="8">Tiada rekod payroll.</td></tr>{% endfor %}</tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}

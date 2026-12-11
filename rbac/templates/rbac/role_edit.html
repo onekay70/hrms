@@ -1,18 +1,18 @@
 {% extends "core/base.html" %}
 {% block title %}Peranan {{ role.name }} - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>{{ role.name }}</h1><p class="muted">{{ role.get_base_level_display }}{% if role.is_system %} · peranan sistem{% endif %}</p></div><a class="btn" href="{% url 'rbac:role_list' %}">Kembali</a></div>
+<div class="page-head"><div><h1>{{ role.name }}</h1><p class="muted">{{ role.get_base_level_display }}{% if role.is_system %} · peranan sistem{% endif %}</p></div><a class="btn btn-outline-secondary" href="{% url 'rbac:role_list' %}">Kembali</a></div>
 {% if locked %}<div class="alert">Peranan HR Admin dikunci supaya HR tidak terkeluar daripada sistem.</div>{% endif %}
 <form method="post">{% csrf_token %}
 {% if not role.is_system %}<div class="card form-card">
 <div class="field"><label>Penerangan</label><input name="description" value="{{ role.description }}"></div>
 <div class="field"><label>Tahap asas</label><select name="base_level">{% for k, v in levels %}<option value="{{ k }}" {% if role.base_level == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
 <div class="field"><label><input type="checkbox" name="is_active" {% if role.is_active %}checked{% endif %}> Aktif</label></div></div>{% endif %}
-<div class="card"><table><thead><tr><th>Modul</th><th>Tahap minimum</th><th>Tiada</th><th>Lihat</th><th>Urus</th></tr></thead><tbody>
+<div class="card"><table class="table table-hover align-middle"><thead><tr><th>Modul</th><th>Tahap minimum</th><th>Tiada</th><th>Lihat</th><th>Urus</th></tr></thead><tbody>
 {% for m in rows %}<tr><td>{{ m.label }}</td><td>{{ m.min_label }}</td>
 {% if m.allowed %}<td><input type="radio" name="mod_{{ m.code }}" value="none" {% if m.value == 'none' %}checked{% endif %} {% if locked %}disabled{% endif %}></td><td><input type="radio" name="mod_{{ m.code }}" value="view" {% if m.value == 'view' %}checked{% endif %} {% if locked %}disabled{% endif %}></td><td><input type="radio" name="mod_{{ m.code }}" value="manage" {% if m.value == 'manage' %}checked{% endif %} {% if locked %}disabled{% endif %}></td>
 {% else %}<td colspan="3"><small>Tidak tersedia untuk tahap {{ role.get_base_level_display }}</small></td>{% endif %}</tr>{% endfor %}</tbody></table>
 <p class="muted">Lihat = boleh buka halaman dan muat turun laporan. Urus = boleh tambah, ubah, padam dan luluskan.</p></div>
-{% if not locked %}<button class="btn primary" type="submit">Simpan</button>{% endif %}
+{% if not locked %}<button class="btn btn-primary" type="submit">Simpan</button>{% endif %}
 </form>
 {% endblock %}

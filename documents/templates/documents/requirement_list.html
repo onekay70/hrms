@@ -1,8 +1,8 @@
 {% extends "core/base.html" %}
 {% block title %}Dokumen Wajib - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Dokumen Wajib Mengikut Jawatan</h1><p class="muted">Senarai dokumen yang perlu ada bagi setiap jawatan</p></div><a class="btn primary" href="{% url 'documents:requirement_add' %}">+ Tambah</a></div>
-<div class="card"><table><thead><tr><th>Jawatan</th><th>Kategori Dokumen</th><th>Wajib</th><th>Nota</th><th></th></tr></thead><tbody>
-{% for r in requirements %}<tr><td>{{ r.job_title }}</td><td>{{ r.category.name }}</td><td>{% if r.is_mandatory %}Ya{% else %}Tidak{% endif %}</td><td>{{ r.notes|default:"-" }}</td><td class="actions"><a href="{% url 'documents:requirement_edit' r.pk %}">Edit</a><form method="post" action="{% url 'documents:requirement_delete' r.pk %}" onsubmit="return confirm('Padam keperluan ini?')">{% csrf_token %}<button class="link-btn danger">Padam</button></form></td></tr>
+<div class="page-head"><div><h1>Dokumen Wajib Mengikut Jawatan</h1><p class="muted">Senarai dokumen yang perlu ada bagi setiap jawatan</p></div><a class="btn btn-primary" href="{% url 'documents:requirement_add' %}">+ Tambah</a></div>
+<div class="card"><table class="table table-hover align-middle"><thead><tr><th>Jawatan</th><th>Kategori Dokumen</th><th>Wajib</th><th>Nota</th><th></th></tr></thead><tbody>
+{% for r in requirements %}<tr><td>{{ r.job_title }}</td><td>{{ r.category.name }}</td><td>{% if r.is_mandatory %}Ya{% else %}Tidak{% endif %}</td><td>{{ r.notes|default:"-" }}</td><td class="actions"><a href="{% url 'documents:requirement_edit' r.pk %}">Edit</a><form method="post" action="{% url 'documents:requirement_delete' r.pk %}" onsubmit="return confirm('Padam keperluan ini?')">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Padam</button></form></td></tr>
 {% empty %}<tr><td colspan="5">Tiada keperluan dokumen.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

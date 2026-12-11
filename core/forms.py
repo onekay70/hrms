@@ -39,7 +39,7 @@ class AttendanceForm(forms.Form):
     employee = forms.ModelChoiceField(queryset=Employee.objects.filter(status__in=["active", "probation"]))
 
 class PayrollGenerateForm(forms.Form):
-    month = forms.CharField(label="Bulan payroll", widget=forms.TextInput(attrs={"type": "month"}))
+    month = forms.CharField(label="Bulan payroll", widget=forms.TextInput(attrs={"type": "month", "class": "form-control"}))
     def clean_month(self):
         try: return datetime.strptime(self.cleaned_data["month"], "%Y-%m").date()
         except ValueError: raise forms.ValidationError("Sila pilih bulan yang sah.")

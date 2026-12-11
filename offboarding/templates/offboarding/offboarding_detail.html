@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% block title %}Offboarding {{ case.employee.full_name }}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>{{ case.employee.full_name }}</h1><p class="muted">{{ case.get_reason_display }} · Hari terakhir {{ case.last_working_day }} · {{ case.progress }}% selesai · {{ case.get_status_display }}</p></div><a class="btn" href="{% url 'offboarding:offboarding_list' %}">Kembali</a></div>
+<div class="page-head"><div><h1>{{ case.employee.full_name }}</h1><p class="muted">{{ case.get_reason_display }} · Hari terakhir {{ case.last_working_day }} · {{ case.progress }}% selesai · {{ case.get_status_display }}</p></div><a class="btn btn-outline-secondary" href="{% url 'offboarding:offboarding_list' %}">Kembali</a></div>
 <div class="stats">
     <div class="stat"><span>Baki Cuti Tahunan</span><strong>{{ case.unused_annual_leave }} hari</strong></div>
     <div class="stat"><span>Kadar Harian (anggaran)</span><strong>RM {{ case.estimated_daily_rate }}</strong></div>
@@ -9,12 +9,12 @@
     <div class="stat"><span>Layak Diambil Semula</span><strong>{% if case.rehire_eligible %}Ya{% else %}Tidak{% endif %}</strong></div>
 </div>
 <p class="muted">Anggaran tunai cuti menggunakan gaji asas dibahagi 26 hari. Semak dengan polisi company dan kontrak sebelum bayaran akhir.</p>
-<div class="card"><table><thead><tr><th>Selesai</th><th>Tugasan</th><th>Kategori</th><th>Untuk</th><th>Tarikh Akhir</th><th>Status</th></tr></thead><tbody>
-{% for t in case.tasks.all %}<tr><td><form method="post" action="{% url 'offboarding:task_toggle' t.pk %}">{% csrf_token %}<button class="link-btn {% if t.status == 'completed' %}success{% endif %}">{% if t.status == 'completed' %}✓{% else %}Tanda{% endif %}</button></form></td><td>{{ t.title }}</td><td>{{ t.get_category_display }}</td><td>{{ t.get_assigned_role_display }}</td><td>{{ t.due_date|default:"-" }}</td><td><span class="badge {% if t.status == 'completed' %}approved{% else %}pending{% endif %}">{{ t.get_status_display }}</span></td></tr>
+<div class="card"><table class="table table-hover align-middle"><thead><tr><th>Selesai</th><th>Tugasan</th><th>Kategori</th><th>Untuk</th><th>Tarikh Akhir</th><th>Status</th></tr></thead><tbody>
+{% for t in case.tasks.all %}<tr><td><form method="post" action="{% url 'offboarding:task_toggle' t.pk %}">{% csrf_token %}<button class="btn btn-link link-btn {% if t.status == 'completed' %}text-success{% endif %}">{% if t.status == 'completed' %}✓{% else %}Tanda{% endif %}</button></form></td><td>{{ t.title }}</td><td>{{ t.get_category_display }}</td><td>{{ t.get_assigned_role_display }}</td><td>{{ t.due_date|default:"-" }}</td><td><span class="badge {% if t.status == 'completed' %}approved{% else %}pending{% endif %}">{{ t.get_status_display }}</span></td></tr>
 {% empty %}<tr><td colspan="6">Tiada tugasan.</td></tr>{% endfor %}</tbody></table></div>
 <div class="grid-2">
-<div class="card"><h2>Exit Interview</h2><form method="post">{% csrf_token %}<input type="hidden" name="save_interview" value="1">{% for field in interview_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}</div>{% endfor %}<button class="btn primary" type="submit">Simpan</button></form></div>
-<div class="card"><h2>Tambah Tugasan</h2><form method="post">{% csrf_token %}<input type="hidden" name="add_task" value="1">{% for field in task_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn primary" type="submit">Tambah</button></form></div>
+<div class="card"><h2>Exit Interview</h2><form method="post">{% csrf_token %}<input type="hidden" name="save_interview" value="1">{% for field in interview_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}</div>{% endfor %}<button class="btn btn-primary" type="submit">Simpan</button></form></div>
+<div class="card"><h2>Tambah Tugasan</h2><form method="post">{% csrf_token %}<input type="hidden" name="add_task" value="1">{% for field in task_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error text-danger small">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}<button class="btn btn-primary" type="submit">Tambah</button></form></div>
 </div>
-{% if case.status == 'in_progress' %}<div class="card"><form method="post" action="{% url 'offboarding:offboarding_cancel' case.pk %}" onsubmit="return confirm('Batalkan offboarding ini?')">{% csrf_token %}<button class="link-btn danger">Batalkan Offboarding</button></form></div>{% endif %}
+{% if case.status == 'in_progress' %}<div class="card"><form method="post" action="{% url 'offboarding:offboarding_cancel' case.pk %}" onsubmit="return confirm('Batalkan offboarding ini?')">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Batalkan Offboarding</button></form></div>{% endif %}
 {% endblock %}

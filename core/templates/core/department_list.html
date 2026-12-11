@@ -3,10 +3,10 @@
 {% block content %}
 <div class="page-head">
     <div><h1>Jabatan</h1><p class="muted">Struktur jabatan company</p></div>
-    <a class="btn primary" href="{% url 'department_add' %}">+ Tambah Jabatan</a>
+    <a class="btn btn-primary" href="{% url 'department_add' %}">+ Tambah Jabatan</a>
 </div>
 <div class="card">
-    <table>
+    <table class="table table-hover align-middle">
         <thead><tr><th>Nama</th><th>Keterangan</th><th>Pekerja</th><th></th></tr></thead>
         <tbody>
         {% for dept in departments %}
@@ -16,7 +16,7 @@
                 <td>{{ dept.total }}</td>
                 <td class="actions">
                     <a href="{% url 'department_edit' dept.pk %}">Edit</a>
-                    <form method="post" action="{% url 'department_delete' dept.pk %}" onsubmit="return confirm('Padam jabatan ini?')">{% csrf_token %}<button class="link-btn danger">Padam</button></form>
+                    <form method="post" action="{% url 'department_delete' dept.pk %}" onsubmit="return confirm('Padam jabatan ini?')">{% csrf_token %}<button class="btn btn-link link-btn text-danger">Padam</button></form>
                 </td>
             </tr>
         {% empty %}<tr><td colspan="4">Tiada jabatan.</td></tr>{% endfor %}

@@ -8,7 +8,7 @@
     <form method="post">{% csrf_token %}
         <div class="field"><label>Nama Penuh</label><input type="text" name="signed_name" value="{{ document.employee.full_name }}" required></div>
         <div class="field"><label><input type="checkbox" name="consent" required> Saya bersetuju dan mengesahkan tandatangan elektronik ini.</label></div>
-        <button class="btn primary" type="submit">Tandatangan</button>
+        <button class="btn btn-primary" type="submit">Tandatangan</button>
     </form>
 </div>
 {% endblock %}

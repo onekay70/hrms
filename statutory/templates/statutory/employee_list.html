@@ -1,12 +1,12 @@
 {% extends "core/base.html" %}
 {% block title %}Maklumat Statutori Pekerja{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Maklumat Statutori Pekerja</h1><p class="muted">No. KP, KWSP, cukai dan bank. Boleh diimport pukal melalui menu Import.</p></div><a class="btn" href="{% url 'statutory:home' %}">Kembali</a></div>
+<div class="page-head"><div><h1>Maklumat Statutori Pekerja</h1><p class="muted">No. KP, KWSP, cukai dan bank. Boleh diimport pukal melalui menu Import.</p></div><a class="btn btn-outline-secondary" href="{% url 'statutory:home' %}">Kembali</a></div>
 <div class="card">
 <p class="muted">{{ total }} pekerja aktif. {{ incomplete }} belum lengkap.</p>
-<form method="post" action="{% url 'statutory:fill_defaults' %}">{% csrf_token %}<button class="btn" type="submit">Isi lalai untuk pekerja yang belum ada rekod</button></form>
+<form method="post" action="{% url 'statutory:fill_defaults' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Isi lalai untuk pekerja yang belum ada rekod</button></form>
 </div>
-<div class="card"><table><thead><tr><th>Pekerja</th><th>No. KP / Pasport</th><th>KWSP</th><th>Cukai</th><th>Bank</th><th>Belum lengkap</th><th></th></tr></thead><tbody>
+<div class="card"><table class="table table-hover align-middle"><thead><tr><th>Pekerja</th><th>No. KP / Pasport</th><th>KWSP</th><th>Cukai</th><th>Bank</th><th>Belum lengkap</th><th></th></tr></thead><tbody>
 {% for r in rows %}<tr><td>{{ r.employee.full_name }}</td><td>{% if r.info %}{{ r.info.ic_no|default:r.info.passport_no|default:"-" }}{% else %}-{% endif %}</td><td>{{ r.info.epf_member_no|default:"-" }}</td><td>{{ r.info.tax_ref_no|default:"-" }}</td><td>{{ r.info.bank_name|default:"-" }} {{ r.info.bank_account_no }}</td><td>{{ r.gaps|join:", "|default:"-" }}</td><td><a href="{% url 'statutory:employee_edit' r.employee.pk %}">{% if r.complete %}Ubah{% else %}Lengkapkan{% endif %}</a></td></tr>
 {% empty %}<tr><td colspan="7">Tiada pekerja.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

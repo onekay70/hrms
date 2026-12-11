@@ -2,7 +2,7 @@
 {% block title %}Amaran Luput - HRMS{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Amaran Dokumen Luput</h1><p class="muted">Dokumen yang sudah luput atau akan luput dalam 60 hari</p></div></div>
-<div class="card"><table>
+<div class="card"><table class="table table-hover align-middle">
     <thead><tr><th>Pekerja</th><th>Dokumen</th><th>Kategori</th><th>Tarikh Luput</th><th>Hari Lagi</th><th>Status</th></tr></thead>
     <tbody>{% for d in docs %}<tr>
         <td>{{ d.employee.full_name }}</td>

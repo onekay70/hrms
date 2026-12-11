@@ -2,8 +2,8 @@
 {% block title %}Notifikasi - HRMS{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Notifikasi</h1><p class="muted">100 notifikasi terkini</p></div>
-<form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn" type="submit">Tandakan Semua Dibaca</button></form></div>
-<div class="card"><table><thead><tr><th>Tarikh</th><th>Notifikasi</th><th></th></tr></thead><tbody>
+<form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Tandakan Semua Dibaca</button></form></div>
+<div class="card"><table class="table table-hover align-middle"><thead><tr><th>Tarikh</th><th>Notifikasi</th><th></th></tr></thead><tbody>
 {% for n in items %}<tr><td>{{ n.created_at|date:"d/m/Y H:i" }}</td><td>{% if not n.is_read %}<strong>{{ n.title }}</strong>{% else %}{{ n.title }}{% endif %}<br><small>{{ n.message }}</small></td><td><a href="{% url 'notifications:open' n.pk %}">Buka</a></td></tr>
 {% empty %}<tr><td colspan="3">Tiada notifikasi.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

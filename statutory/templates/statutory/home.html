@@ -2,26 +2,26 @@
 {% block title %}Fail Statutori - HRMS{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Fail Penyerahan Statutori</h1><p class="muted">Jana fail KWSP, PERKESO, LHDN dan bank daripada payroll bulan dipilih</p></div>
-<div><a class="btn" href="{% url 'statutory:company_edit' %}">Maklumat Syarikat</a> <a class="btn" href="{% url 'statutory:employee_list' %}">Maklumat Pekerja</a></div></div>
-<div class="card"><form method="get"><label>Bulan</label> <input type="month" name="month" value="{{ month|date:'Y-m' }}"> <button class="btn" type="submit">Papar</button></form>
+<div><a class="btn btn-outline-secondary" href="{% url 'statutory:company_edit' %}">Maklumat Syarikat</a> <a class="btn btn-outline-secondary" href="{% url 'statutory:employee_list' %}">Maklumat Pekerja</a></div></div>
+<div class="card"><form method="get"><label>Bulan</label> <input class="form-control" type="month" name="month" value="{{ month|date:'Y-m' }}"> <button class="btn btn-outline-secondary" type="submit">Papar</button></form>
 <p class="muted">{{ payrolls|length }} rekod payroll untuk {{ month|date:"F Y" }}.</p></div>
 <div class="card"><h2>Apa yang HR perlu isi</h2>
 <p class="muted">Lengkapi dua bahagian ini. Fail hanya boleh dimuat turun bila tiada masalah penyekat.</p>
 <p><strong>1. Maklumat syarikat</strong> {% if company_ok %}<span class="badge">Lengkap</span>{% else %}<span class="badge">Belum lengkap</span>{% endif %}</p>
 <ul>{% for item in company_checklist %}<li>{{ item.label }}: {% if item.ok %}ada{% else %}<strong>kosong</strong>{% endif %}</li>{% endfor %}</ul>
-<a class="btn" href="{% url 'statutory:company_edit' %}">Isi maklumat syarikat</a>
+<a class="btn btn-outline-secondary" href="{% url 'statutory:company_edit' %}">Isi maklumat syarikat</a>
 <p><strong>2. Maklumat pekerja</strong> {% if missing_rows %}<span class="badge">{{ missing_rows|length }} pekerja perlu dilengkapkan</span>{% else %}<span class="badge">Lengkap</span>{% endif %}</p>
-{% if missing_rows %}<table><thead><tr><th>Pekerja</th><th>Perlu diisi</th><th></th></tr></thead><tbody>
+{% if missing_rows %}<table class="table table-hover align-middle"><thead><tr><th>Pekerja</th><th>Perlu diisi</th><th></th></tr></thead><tbody>
 {% for row in missing_rows %}<tr><td>{{ row.employee.full_name }}</td><td>{{ row.gaps|join:", " }}</td><td><a href="{% url 'statutory:employee_edit' row.employee.pk %}">Lengkapkan</a></td></tr>{% endfor %}
 </tbody></table>{% else %}<p class="muted">Tiada pekerja yang perlu dilengkapkan untuk bulan ini.</p>{% endif %}
-<form method="post" action="{% url 'statutory:fill_defaults' %}" style="margin-top:12px">{% csrf_token %}<button class="btn" type="submit">Isi lalai untuk pekerja yang belum ada rekod</button></form>
+<form method="post" action="{% url 'statutory:fill_defaults' %}" style="margin-top:12px">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Isi lalai untuk pekerja yang belum ada rekod</button></form>
 <p class="muted">Nilai lalai: bank diambil daripada data pekerja, status pekerja asing diambil daripada rekod pekerja. No. KP, KWSP, cukai dan No. akaun bank masih perlu diisi oleh HR.</p></div>
 {% if not has_skbbk %}<div class="alert">Kolum SKBBK (Skim Lindung 24 Jam) dalam fail PERKESO dibiarkan kosong kerana payroll belum mengira caruman tersebut. Semak dengan PERKESO sama ada ia wajib bagi syarikat anda.</div>{% endif %}
-<div class="card"><table><thead><tr><th>Fail</th><th>Status</th><th>Masalah</th><th></th></tr></thead><tbody>
-<tr><td>{{ labels.epf }}</td><td>{% if summary.epf.ready %}Sedia{% else %}Belum sedia{% endif %}</td><td>{% for m in summary.epf.blocking %}{{ m }}<br>{% endfor %}{% for m in summary.epf.warnings %}<small>{{ m }}</small><br>{% endfor %}</td><td>{% if summary.epf.ready %}<a class="btn primary" href="{% url 'statutory:download' 'epf' %}?month={{ month|date:'Y-m' }}">Muat Turun</a>{% endif %}</td></tr>
-<tr><td>{{ labels.perkeso }}</td><td>{% if summary.perkeso.ready %}Sedia{% else %}Belum sedia{% endif %}</td><td>{% for m in summary.perkeso.blocking %}{{ m }}<br>{% endfor %}</td><td>{% if summary.perkeso.ready %}<a class="btn primary" href="{% url 'statutory:download' 'perkeso' %}?month={{ month|date:'Y-m' }}">Muat Turun</a>{% endif %}</td></tr>
-<tr><td>{{ labels.cp39 }}</td><td>{% if summary.cp39.ready %}Sedia{% else %}Belum sedia{% endif %}</td><td>{% for m in summary.cp39.blocking %}{{ m }}<br>{% endfor %}</td><td>{% if summary.cp39.ready %}<a class="btn primary" href="{% url 'statutory:download' 'cp39' %}?month={{ month|date:'Y-m' }}">Muat Turun</a>{% endif %}</td></tr>
-<tr><td>{{ labels.bank }}</td><td>{% if summary.bank.ready %}Sedia{% else %}Belum sedia{% endif %}</td><td>{% for m in summary.bank.blocking %}{{ m }}<br>{% endfor %}</td><td>{% if summary.bank.ready %}<a class="btn primary" href="{% url 'statutory:download' 'bank' %}?month={{ month|date:'Y-m' }}">Muat Turun</a>{% endif %}</td></tr>
+<div class="card"><table class="table table-hover align-middle"><thead><tr><th>Fail</th><th>Status</th><th>Masalah</th><th></th></tr></thead><tbody>
+<tr><td>{{ labels.epf }}</td><td>{% if summary.epf.ready %}Sedia{% else %}Belum sedia{% endif %}</td><td>{% for m in summary.epf.blocking %}{{ m }}<br>{% endfor %}{% for m in summary.epf.warnings %}<small>{{ m }}</small><br>{% endfor %}</td><td>{% if summary.epf.ready %}<a class="btn btn-primary" href="{% url 'statutory:download' 'epf' %}?month={{ month|date:'Y-m' }}">Muat Turun</a>{% endif %}</td></tr>
+<tr><td>{{ labels.perkeso }}</td><td>{% if summary.perkeso.ready %}Sedia{% else %}Belum sedia{% endif %}</td><td>{% for m in summary.perkeso.blocking %}{{ m }}<br>{% endfor %}</td><td>{% if summary.perkeso.ready %}<a class="btn btn-primary" href="{% url 'statutory:download' 'perkeso' %}?month={{ month|date:'Y-m' }}">Muat Turun</a>{% endif %}</td></tr>
+<tr><td>{{ labels.cp39 }}</td><td>{% if summary.cp39.ready %}Sedia{% else %}Belum sedia{% endif %}</td><td>{% for m in summary.cp39.blocking %}{{ m }}<br>{% endfor %}</td><td>{% if summary.cp39.ready %}<a class="btn btn-primary" href="{% url 'statutory:download' 'cp39' %}?month={{ month|date:'Y-m' }}">Muat Turun</a>{% endif %}</td></tr>
+<tr><td>{{ labels.bank }}</td><td>{% if summary.bank.ready %}Sedia{% else %}Belum sedia{% endif %}</td><td>{% for m in summary.bank.blocking %}{{ m }}<br>{% endfor %}</td><td>{% if summary.bank.ready %}<a class="btn btn-primary" href="{% url 'statutory:download' 'bank' %}?month={{ month|date:'Y-m' }}">Muat Turun</a>{% endif %}</td></tr>
 </tbody></table>
 <p class="muted">Format KWSP (lajur No. Ahli dan Nama) belum disahkan dengan fail contoh rasmi i-Akaun. Uji dengan satu fail kecil dahulu. Format bank ialah CSV generik; format khusus bank memerlukan spesifikasi bank anda.</p></div>
 {% endblock %}

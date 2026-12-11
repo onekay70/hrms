@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head"><div><h1>Slip Gaji Saya</h1></div></div>
 {% if not linked %}<div class="card"><p>Akaun anda belum dipautkan kepada rekod pekerja.</p></div>{% else %}
-<div class="card"><table><thead><tr><th>Bulan</th><th>Gaji Bersih</th><th></th></tr></thead><tbody>
+<div class="card"><table class="table table-hover align-middle"><thead><tr><th>Bulan</th><th>Gaji Bersih</th><th></th></tr></thead><tbody>
 {% for p in rows %}<tr><td>{{ p.month|date:"F Y" }}</td><td>RM {{ p.net_pay }}</td><td><a href="{% url 'payslips:pdf' p.pk %}" target="_blank">Muat turun PDF</a></td></tr>
 {% empty %}<tr><td colspan="3">Tiada slip gaji.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% endblock %}

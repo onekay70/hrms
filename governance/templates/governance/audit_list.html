@@ -2,13 +2,13 @@
 {% block title %}Audit Log - HRMS{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Audit Log</h1><p class="muted">Rekod perubahan dengan perbandingan nilai lama dan baru</p></div></div>
-<div class="card"><form method="get" class="inline-form">
+<div class="card"><form method="get" class="inline-form d-flex gap-2 flex-wrap align-items-center">
     <input type="text" name="q" value="{{ q }}" placeholder="Cari keterangan...">
     <select name="action"><option value="">Semua tindakan</option><option value="create" {% if action == 'create' %}selected{% endif %}>Cipta</option><option value="update" {% if action == 'update' %}selected{% endif %}>Kemaskini</option><option value="delete" {% if action == 'delete' %}selected{% endif %}>Padam</option></select>
     <input type="text" name="model" value="{{ model }}" placeholder="Model...">
-    <button class="btn" type="submit">Tapis</button>
+    <button class="btn btn-outline-secondary" type="submit">Tapis</button>
 </form></div>
-<div class="card"><table>
+<div class="card"><table class="table table-hover align-middle">
     <thead><tr><th>Masa</th><th>Pengguna</th><th>Tindakan</th><th>Model</th><th>Keterangan</th><th>Perubahan</th><th>IP</th></tr></thead>
     <tbody>{% for log in logs %}<tr>
         <td>{{ log.created_at|date:"d/m/Y H:i" }}</td>
@@ -19,7 +19,7 @@
         <td>
             {% if log.changes %}
             <details><summary>{{ log.changes|length }} medan</summary>
-                <table style="margin-top:8px;"><thead><tr><th>Medan</th><th>Lama</th><th>Baru</th></tr></thead><tbody>
+                <table class="table table-hover align-middle" style="margin-top:8px;"><thead><tr><th>Medan</th><th>Lama</th><th>Baru</th></tr></thead><tbody>
                 {% for c in log.changes %}<tr><td>{{ c.field }}</td><td>{{ c.old|default:"-" }}</td><td>{{ c.new|default:"-" }}</td></tr>{% endfor %}
                 </tbody></table>
             </details>
