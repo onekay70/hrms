@@ -4,10 +4,11 @@
    Warna ditakrifkan sekali sebagai pemboleh ubah supaya mudah diubah. */
 
 :root {
-    --hr-accent: #7c3aed;
-    --hr-accent-strong: #6d28d9;
-    --hr-accent-soft: #f5f3ff;
-    --hr-accent-border: #ddd6fe;
+    --hr-accent: #9333ea;
+    --hr-accent-strong: #7e22ce;
+    --hr-accent-soft: #faf5ff;
+    --hr-accent-border: #e9d5ff;
+    --hr-primary: #9333ea;
     --hr-bg: #f8fafc;
     --hr-surface: #ffffff;
     --hr-surface-soft: #f8fafc;
@@ -22,6 +23,8 @@
     --hr-sidebar-hover: #f1f5f9;
 
     /* Pemboleh ubah Bootstrap yang diwarisi semua komponen. */
+    --bs-body-font-size: 14px;
+    --bs-primary-rgb: 147, 51, 234;
     --bs-body-bg: var(--hr-bg);
     --bs-body-color: var(--hr-text);
     --bs-border-color: var(--hr-border);
@@ -37,8 +40,8 @@
 [data-bs-theme="dark"] {
     --hr-accent: #a78bfa;
     --hr-accent-strong: #c4b5fd;
-    --hr-accent-soft: rgba(139, 92, 246, .16);
-    --hr-accent-border: rgba(139, 92, 246, .35);
+    --hr-accent-soft: rgba(147, 51, 234, .18);
+    --hr-accent-border: rgba(147, 51, 234, .4);
     --hr-bg: #0f172a;
     --hr-surface: #1e293b;
     --hr-surface-soft: #263449;
@@ -49,6 +52,7 @@
     --hr-sidebar-bg: #111c2e;
     --hr-sidebar-text: #cbd5e1;
     --hr-sidebar-hover: #1e293b;
+    --bs-primary-rgb: 147, 51, 234;
 }
 
 body { background: var(--hr-bg); color: var(--hr-text); font-family: var(--bs-font-sans-serif); }
@@ -122,16 +126,16 @@ a { text-decoration: none; }
     margin-bottom: 0;
 }
 .table > thead th {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: var(--hr-muted);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--hr-text);
     border-bottom: 1px solid var(--hr-border);
     background: transparent;
 }
 .table > tbody > tr > td, .table > tbody > tr > th { border-color: var(--hr-border); vertical-align: middle; }
-.table-hover > tbody > tr:hover > * { background-color: var(--hr-accent-soft); }
+.table-hover > tbody > tr:hover > * { background-color: var(--hr-sidebar-hover); }
 
 /* Borang. Satu peraturan untuk semua medan supaya tiada pertindihan. */
 .form-control, .form-select,
@@ -150,7 +154,7 @@ a { text-decoration: none; }
 .form-control:focus, .form-select:focus,
 .field input:focus, .field select:focus, .field textarea:focus {
     border-color: var(--hr-accent);
-    box-shadow: 0 0 0 .2rem rgba(124, 58, 237, .16);
+    box-shadow: 0 0 0 .2rem rgba(147, 51, 234, .16);
     outline: none;
 }
 .field { margin-bottom: 14px; }
@@ -164,14 +168,14 @@ a { text-decoration: none; }
 /* Butang, alert dan modal. */
 .btn { border-radius: var(--hr-radius-sm); font-weight: 500; }
 .btn-primary {
-    --bs-btn-bg: var(--hr-accent);
-    --bs-btn-border-color: var(--hr-accent);
+    --bs-btn-bg: var(--hr-primary);
+    --bs-btn-border-color: var(--hr-primary);
     --bs-btn-hover-bg: var(--hr-accent-strong);
     --bs-btn-hover-border-color: var(--hr-accent-strong);
     --bs-btn-active-bg: var(--hr-accent-strong);
     --bs-btn-active-border-color: var(--hr-accent-strong);
-    --bs-btn-disabled-bg: var(--hr-accent);
-    --bs-btn-disabled-border-color: var(--hr-accent);
+    --bs-btn-disabled-bg: var(--hr-primary);
+    --bs-btn-disabled-border-color: var(--hr-primary);
 }
 .btn-outline-primary {
     --bs-btn-color: var(--hr-accent);
@@ -225,7 +229,7 @@ a { text-decoration: none; }
 .login-card label { display: block; margin: 14px 0 5px; font-size: 14px; font-weight: 500; }
 
 .bar { background: var(--hr-border); border-radius: 6px; height: 10px; overflow: hidden; }
-.bar > span { display: block; background: var(--hr-accent); height: 100%; }
+.bar > span { display: block; background: var(--hr-primary); height: 100%; }
 .rowbar td { padding: 8px 6px; }
 .bar-sm { height: 8px; width: 120px; display: inline-block; vertical-align: middle; }
 
@@ -240,6 +244,14 @@ a { text-decoration: none; }
 }
 .dt-container .dt-length label,
 .dt-container .dt-info { color: var(--hr-muted); font-size: 14px; }
+/* Tunjuk anak panah susunan hanya pada lajur aktif atau semasa hover.
+   !important perlu kerana CSS DataTables lebih khusus. */
+.dt-container .dt-column-order::before,
+.dt-container .dt-column-order::after { opacity: 0 !important; }
+.dt-container th:hover .dt-column-order::before,
+.dt-container th:hover .dt-column-order::after { opacity: .4 !important; }
+.dt-container th.dt-ordering-asc .dt-column-order::before,
+.dt-container th.dt-ordering-desc .dt-column-order::after { opacity: .8 !important; }
 .dt-container .dt-paging .page-link {
     border-radius: 8px;
     margin: 0 2px;
@@ -247,8 +259,8 @@ a { text-decoration: none; }
     color: var(--hr-accent);
 }
 .dt-container .dt-paging .active > .page-link {
-    background: var(--hr-accent);
-    border-color: var(--hr-accent);
+    background: var(--hr-primary);
+    border-color: var(--hr-primary);
     color: #fff;
 }
 
