@@ -246,6 +246,7 @@ UNFOLD = {
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
+TEST_RUNNER = "core.test_htmx_modal_browser._ThreadedDiscoverRunner"
 
 # E-mel. Pembangunan cetak ke konsol; produksi guna SMTP dari pemboleh ubah persekitaran.
 DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "hrms@localhost")
