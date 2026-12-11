@@ -1,6 +1,6 @@
 {% load assets %}{% load notification_tags %}
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms"{% if tema_pengguna %} data-bs-theme="{% if tema_pengguna == 'gelap' %}dark{% else %}light{% endif %}"{% endif %}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +10,9 @@
 <link rel="stylesheet" href="{% asset 'core/style.css' %}">
 <script>
 // Pilih tema sebelum halaman dilukis supaya warna tidak berkelip.
+// Tema akaun diutamakan; localStorage hanya untuk pengguna tanpa tetapan.
 (function () {
+    if (document.documentElement.hasAttribute("data-bs-theme")) { return; }
     var pilihan = localStorage.getItem("hrmsTema");
     if (pilihan === "gelap") { document.documentElement.setAttribute("data-bs-theme", "dark"); }
     if (pilihan === "cerah") { document.documentElement.setAttribute("data-bs-theme", "light"); }
@@ -93,7 +95,7 @@
         </nav>
         <div class="user-box">
             <span class="text-truncate">{{ user.username }}</span>
-            <button type="button" class="btn btn-link link-btn theme-toggle" id="hrmsThemeToggle" aria-pressed="false">Tema gelap</button>
+            <button type="button" class="btn btn-link link-btn theme-toggle" id="hrmsThemeToggle" aria-pressed="false" data-save-url="{% url 'theme_save' %}">Tema gelap</button>
             <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-link link-btn">Logout</button></form>
         </div>
     </aside>
@@ -154,8 +156,16 @@ if (ruangKerja) {
     }
     butang.addEventListener("click", function () {
         var gelap = !gelapSekarang();
+        var tema = gelap ? "gelap" : "cerah";
         document.documentElement.setAttribute("data-bs-theme", gelap ? "dark" : "light");
-        localStorage.setItem("hrmsTema", gelap ? "gelap" : "cerah");
+        localStorage.setItem("hrmsTema", tema);
+        // Simpan pada akaun supaya tema kekal pada peranti lain.
+        fetch(butang.dataset.saveUrl, {
+            method: "POST",
+            headers: {"X-CSRFToken": "{{ csrf_token }}", "Content-Type": "application/x-www-form-urlencoded"},
+            body: "theme=" + tema,
+            keepalive: true
+        });
         selaras();
     });
     selaras();

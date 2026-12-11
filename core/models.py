@@ -1,4 +1,5 @@
 from datetime import date
+from django.conf import settings
 from django.db import models
 
 
@@ -202,3 +203,14 @@ class Bonus(models.Model):
     submitted_at = models.DateTimeField(auto_now_add=True)
     class Meta: ordering = ["-period", "employee__first_name"]
     def __str__(self): return f"{self.employee.full_name} - {self.title} - RM{self.amount}"
+
+
+class UserPreference(models.Model):
+    """Keutamaan paparan yang disimpan pada akaun, bukan pada pelayar."""
+    THEME_CHOICES = [("cerah", "Cerah"), ("gelap", "Gelap")]
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preference")
+    theme = models.CharField(max_length=10, choices=THEME_CHOICES, blank=True)
+    class Meta:
+        verbose_name = "Keutamaan Pengguna"
+        verbose_name_plural = "Keutamaan Pengguna"
+    def __str__(self): return f"{self.user} - {self.theme or 'ikut sistem'}"

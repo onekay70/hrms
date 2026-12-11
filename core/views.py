@@ -4,12 +4,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.db.models import Count, F, Sum
-from django.http import HttpResponse, HttpResponseForbidden
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
-from .models import Department, Employee, LeaveRequest, Attendance, Payroll, Claim, Bonus
+from django.views.decorators.http import require_POST
+from .models import Department, Employee, LeaveRequest, Attendance, Payroll, Claim, Bonus, UserPreference
 from .forms import DepartmentForm, EmployeeForm, LeaveRequestForm, AttendanceForm, PayrollGenerateForm, PayrollEditForm, ClaimForm, BonusForm
 from .payroll import calculate_payroll
 from ess.models import EmployeeProfile
@@ -32,6 +33,17 @@ class HrmsLoginView(LoginView):
         if url and url != self.request.path:
             return url
         return "/admin/" if has_admin_access(self.request.user) else reverse("dashboard")
+
+
+@login_required
+@require_POST
+def theme_save(request):
+    """Simpan tema pilihan pengguna pada akaun supaya kekal merentas peranti."""
+    theme = request.POST.get("theme", "")
+    if theme not in ("cerah", "gelap"):
+        return HttpResponseBadRequest("Tema tidak sah.")
+    UserPreference.objects.update_or_create(user=request.user, defaults={"theme": theme})
+    return HttpResponse(status=204)
 
 
 def payroll_ytd(employee, month, exclude_pk=None):

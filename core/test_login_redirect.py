@@ -67,6 +67,14 @@ class LoginRedirectTests(TestCase):
             response, reverse("dashboard"), fetch_redirect_response=False
         )
 
+    def test_kata_laluan_salah_papar_mesej(self):
+        response = self.client.post(
+            reverse("login"),
+            {"username": self.pengguna.username, "password": "kata-laluan-salah"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "tidak betul")
+
     def test_staf_tanpa_izin_dihantar_ke_dashboard(self):
         response = self._login(self.staf_tanpa_izin)
         self.assertRedirects(

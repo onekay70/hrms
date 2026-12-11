@@ -6,6 +6,9 @@
         <div class="card-body">
             <h1>HRMS</h1>
             <p class="muted">Sistem pengurusan sumber manusia</p>
+            {% if form.errors %}
+            <div class="alert alert-danger" role="alert">Nama pengguna atau kata laluan tidak betul. Sila cuba lagi.</div>
+            {% endif %}
             <form method="post">
                 {% csrf_token %}
                 <div class="mb-3">

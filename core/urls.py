@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path("login/", views.HrmsLoginView.as_view(), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("theme/", views.theme_save, name="theme_save"),
     path("", views.dashboard, name="dashboard"),
     path("employees/", views.employee_list, name="employee_list"),
     path("employees/add/", views.employee_form, name="employee_add"),

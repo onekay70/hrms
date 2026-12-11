@@ -91,6 +91,8 @@ RBAC mengenakan akses mengikut laluan URL. `/admin/` guna kebenaran Django sendi
 
 Satu pengguna mempunyai satu peranan portal (`UserRole`). Selepas log masuk, `is_staff` yang ada sekurang-kurangnya satu kebenaran admin dihantar terus ke `/admin/`. Staf tanpa kebenaran admin dan pengguna lain dihantar ke dashboard portal. Staf boleh tukar ruang kerja melalui menu "Ruang kerja" di sidebar portal. Pautan "View site" dalam menu akaun admin membawa kembali ke portal.
 
+Tema portal disimpan pada akaun pengguna (`core.UserPreference`), jadi pilihan tema kekal apabila pengguna log masuk pada peranti lain. Tanpa pilihan pada akaun, tema diambil dari `localStorage` pelayar.
+
 ## Laluan utama
 
 `/` dashboard, `/ess/` portal pekerja, `/employees/`, `/leaves/` kelulusan cuti, `/leave/my/` cuti khas, `/leave/approvals/`, `/leave/carry-forward/`, `/payslips/`, `/statutory/`, `/import/`, `/documents/`, `/onboarding/`, `/offboarding/`, `/appraisals/`, `/reports/`, `/governance/managers/`, `/governance/audit/`, `/rbac/`, `/notifications/`, `/admin/`.
