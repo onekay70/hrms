@@ -13,6 +13,7 @@ env/
 # Rahsia dan konfigurasi tempatan
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 

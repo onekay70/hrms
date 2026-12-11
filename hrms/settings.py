@@ -35,7 +35,16 @@ else:
         raise ImproperlyConfigured(
             "DJANGO_SECRET_KEY mesti diisi dengan nilai rawak sekurang-kurangnya 50 aksara apabila DJANGO_DEBUG=0."
         )
-ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",") if h]
+# Lalai selamat: hanya localhost. Produksi mesti tetapkan domain sebenar
+# dalam DJANGO_ALLOWED_HOSTS, contoh: hrms.domain-anda.com
+_default_hosts = "127.0.0.1,localhost" if DEBUG else "localhost"
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", _default_hosts).split(",") if h.strip()]
+
+# Origin yang dipercayai untuk semakan CSRF di belakang proksi HTTPS.
+# Contoh: https://hrms.domain-anda.com
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -161,6 +170,12 @@ NOTIFICATIONS_EMAIL = os.environ.get("DJANGO_NOTIFICATIONS_EMAIL", "0") == "1"
 
 # Tetapan keselamatan produksi. Pembangunan (DEBUG=1) tidak terjejas.
 if not DEBUG:
+    # ALLOWED_HOSTS=* ditolak secara senyap dalam tetapan lalai supaya
+    # hos yang salah tidak terlepas ke produksi.
+    if "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured(
+            "DJANGO_ALLOWED_HOSTS tidak boleh '*'. Tetapkan domain sebenar apabila DJANGO_DEBUG=0."
+        )
     SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "1") == "1"
     SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000"))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True

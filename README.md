@@ -143,12 +143,17 @@ DJANGO_ALLOWED_HOSTS=hrms.domain-anda.com
 
 Apabila `DJANGO_DEBUG=0`, aplikasi berhenti dengan mesej jelas jika `DJANGO_SECRET_KEY` tiada atau terlalu pendek.
 
+Lalai `ALLOWED_HOSTS` ialah `localhost` dalam produksi dan `127.0.0.1,localhost` dalam pembangunan. Hos `*` ditolak apabila `DJANGO_DEBUG=0`. Tetapkan domain sebenar dalam `DJANGO_ALLOWED_HOSTS`.
+
 ### HTTPS
 
 ```bash
 DJANGO_SECURE_SSL_REDIRECT=1          # lalai 1
 DJANGO_SECURE_HSTS_SECONDS=31536000   # lalai 1 tahun
+DJANGO_CSRF_TRUSTED_ORIGINS=https://hrms.domain-anda.com
 ```
+
+`DJANGO_CSRF_TRUSTED_ORIGINS` ialah senarai origin HTTPS yang dipercayai untuk semakan CSRF di belakang proksi. Asingkan lebih dari satu nilai dengan koma. Jika nilai ini kosong dalam produksi di belakang proksi HTTPS, borang POST mungkin ditolak. Tetapkan origin subdomain penuh, contoh `https://hrms.domain-anda.com`.
 
 Dengan `DJANGO_DEBUG=0`, Django tetapkan HSTS, cookie sesi dan CSRF `Secure`, serta `SECURE_PROXY_SSL_HEADER`. Pastikan proksi (nginx, load balancer) hantar `X-Forwarded-Proto: https`.
 
