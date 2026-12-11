@@ -2,7 +2,7 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin
 from .models import OffboardingTaskTemplate, OffboardingCase, OffboardingTask
 
-admin.site.register(OffboardingTaskTemplate)
+admin.site.register(OffboardingTaskTemplate, ModelAdmin)
 
 @admin.register(OffboardingCase)
 class OffboardingCaseAdmin(ModelAdmin):

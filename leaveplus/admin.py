@@ -2,8 +2,8 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin
 from .models import LeavePolicy, LeaveRequestPlus, CarryForward
 
-admin.site.register(LeavePolicy)
-admin.site.register(CarryForward)
+admin.site.register(LeavePolicy, ModelAdmin)
+admin.site.register(CarryForward, ModelAdmin)
 
 @admin.register(LeaveRequestPlus)
 class LeaveRequestPlusAdmin(ModelAdmin):

@@ -2,7 +2,7 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin
 from .models import CompanyStatutory, EmployeeStatutory
 
-admin.site.register(CompanyStatutory)
+admin.site.register(CompanyStatutory, ModelAdmin)
 
 @admin.register(EmployeeStatutory)
 class EmployeeStatutoryAdmin(ModelAdmin):

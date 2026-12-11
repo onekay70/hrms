@@ -1,6 +1,7 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 from .models import Role, RolePermission, UserRole
 
-admin.site.register(Role)
-admin.site.register(RolePermission)
-admin.site.register(UserRole)
+admin.site.register(Role, ModelAdmin)
+admin.site.register(RolePermission, ModelAdmin)
+admin.site.register(UserRole, ModelAdmin)
