@@ -117,3 +117,64 @@ pg_restore -h 127.0.0.1 -U hrms_app -d hrms --clean --if-exists hrms-2026-12-10.
 ```
 
 Letak arahan `pg_dump` dalam cron harian dan simpan salinan di luar mesin ini.
+
+## Uji sandaran dan pulih
+
+Skrip `scripts/db/test-backup-restore.sh` uji sandaran dan pulih tanpa ganggu pangkalan data sebenar.
+
+```bash
+scripts/db/test-backup-restore.sh
+```
+
+Skrip buat lima langkah:
+
+1. Rekod kiraan rekod setiap jadual dalam pangkalan data sumber (contoh `hrms`).
+2. Buat sandaran baharu dengan `pg_dump`.
+3. Pulihkan sandaran itu ke pangkalan data sementara `hrms_restore_test` dengan `pg_restore`.
+4. Bandingkan kiraan rekod sumber dan pangkalan data pulih. Skrip gagal jika ada perbezaan.
+5. Sahkan kiraan sumber tidak berubah, kemudian padam pangkalan data sementara dan fail ujian.
+
+Pangkalan data sumber hanya dibaca. Tiada pemadaman atau ubah struktur dibuat padanya.
+
+Keperluan:
+
+- Fail `.env` mesti ada dengan `DJANGO_DB_NAME`, `DJANGO_DB_USER` dan `DJANGO_DB_PASSWORD`.
+- Peranan aplikasi mesti ada hak `CREATEDB` untuk cipta pangkalan data sementara. Skrip `setup.sql` sudah beri hak itu.
+- `pg_dump` dan `pg_restore` mesti dalam `PATH`.
+
+Keutamaan nilai:
+
+- Nilai yang sudah ada dalam persekitaran menang berbanding nilai dalam `.env`.
+- Skrip hanya isi nilai dari `.env` jika kunci itu belum tetapkan dalam persekitaran.
+- Contoh: `DJANGO_DB_HOST=localhost scripts/db/test-backup-restore.sh` guna `localhost`, bukan nilai hos dalam `.env`.
+
+Semak keutamaan itu:
+
+```bash
+# Hos dari persekitaran mesti muncul dalam baris pertama output.
+DJANGO_DB_HOST=localhost scripts/db/test-backup-restore.sh | head -1
+# Sumber: hrms  DB sementara: hrms_restore_test  Hos: localhost:5432
+```
+
+Jika hos persekitaran tidak sah, skrip mesti gagal. Nilai `.env` tidak boleh selamatkannya secara senyap.
+
+Pilihan:
+
+| Pilihan | Keterangan |
+| --- | --- |
+| `scripts/db/test-backup-restore.sh --keep-temp` | Jangan padam pangkalan data sementara selepas uji. Mesej skrip tunjuk arahan padam manual. |
+| `HRMS_TEST_DB=<nama>` | Nama pangkalan data sementara. Mesti bermula dengan `hrms_restore_test`. Jika tidak, skrip berhenti. |
+
+Contoh output berjaya:
+
+```text
+Sumber: hrms  DB sementara: hrms_restore_test  Hos: 127.0.0.1:5432
+Kiraan sumber direkodkan: 49 jadual.
+Sandaran dibuat: 172K (.../hrms-test.dump)
+Pulih siap ke hrms_restore_test.
+OK: semua kiraan sepadan. Jumlah rekod: 420.
+OK: DB sumber hrms tidak berubah.
+UJIAN SANDARAN DAN PULIH LULUS.
+```
+
+Jalankan skrip ini selepas tukar versi PostgreSQL, tukar cara sandaran, atau sebelum pulih sandaran ke produksi. `pg_restore` dengan `--clean --if-exists` pada pangkalan data sebenar akan padam objek sedia ada. Jangan jalankannya pada DB sumber kecuali memang mahu ganti data.
