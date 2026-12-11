@@ -1,11 +1,12 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 from .models import AppraisalCriterion, AppraisalCycle, Appraisal, AppraisalScore
 
 admin.site.register(AppraisalCriterion)
 admin.site.register(AppraisalCycle)
 
 @admin.register(Appraisal)
-class AppraisalAdmin(admin.ModelAdmin):
+class AppraisalAdmin(ModelAdmin):
     list_display = ("employee", "cycle", "status", "overall_score", "rating")
     list_filter = ("cycle", "status")
 

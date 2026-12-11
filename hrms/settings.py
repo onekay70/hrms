@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_URL = "media/"
@@ -47,6 +49,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 INSTALLED_APPS = [
+    "unfold",  # tema panel admin; mesti sebelum django.contrib.admin
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -148,6 +151,97 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Tema panel /admin/ sahaja. Frontend staf (Bootstrap + HTMX) tidak terjejas.
+# THEME tidak ditetapkan: penukar cerah/gelap kekal aktif mengikut pilihan pengguna.
+UNFOLD = {
+    "SITE_TITLE": "HRMS Admin",
+    "SITE_HEADER": "HRMS Admin",
+    "SITE_SUBHEADER": "Sistem Pengurusan Sumber Manusia",
+    "SITE_SYMBOL": "admin_panel_settings",
+    "SIDEBAR": {
+        "show_search": True,
+        "navigation": [
+            {
+                "title": _("Pengurusan Staf"),
+                "separator": True,
+                "items": [
+                    {"title": _("Pekerja"), "icon": "group", "link": reverse_lazy("admin:core_employee_changelist"), "permission": lambda request, perm="core.view_employee": request.user.has_perm(perm)},
+                    {"title": _("Profil Pekerja"), "icon": "person", "link": reverse_lazy("admin:ess_employeeprofile_changelist"), "permission": lambda request, perm="ess.view_employeeprofile": request.user.has_perm(perm)},
+                    {"title": _("Pengguna"), "icon": "manage_accounts", "link": reverse_lazy("admin:auth_user_changelist"), "permission": lambda request, perm="auth.view_user": request.user.has_perm(perm)},
+                    {"title": _("Kehadiran"), "icon": "schedule", "link": reverse_lazy("admin:core_attendance_changelist"), "permission": lambda request, perm="core.view_attendance": request.user.has_perm(perm)},
+                    {"title": _("Pemberitahuan"), "icon": "notifications", "link": reverse_lazy("admin:notifications_notification_changelist"), "permission": lambda request, perm="notifications.view_notification": request.user.has_perm(perm)},
+                ],
+            },
+            {
+                "title": _("Cuti & Tuntutan"),
+                "separator": True,
+                "items": [
+                    {"title": _("Permohonan Cuti"), "icon": "event", "link": reverse_lazy("admin:core_leaverequest_changelist"), "permission": lambda request, perm="core.view_leaverequest": request.user.has_perm(perm)},
+                    {"title": _("Cuti Khas"), "icon": "beach_access", "link": reverse_lazy("admin:leaveplus_leaverequestplus_changelist"), "permission": lambda request, perm="leaveplus.view_leaverequestplus": request.user.has_perm(perm)},
+                    {"title": _("Polisi Cuti"), "icon": "policy", "link": reverse_lazy("admin:leaveplus_leavepolicy_changelist"), "permission": lambda request, perm="leaveplus.view_leavepolicy": request.user.has_perm(perm)},
+                    {"title": _("Claim"), "icon": "receipt_long", "link": reverse_lazy("admin:core_claim_changelist"), "permission": lambda request, perm="core.view_claim": request.user.has_perm(perm)},
+                    {"title": _("Jenis Claim"), "icon": "sell", "link": reverse_lazy("admin:core_claimtype_changelist"), "permission": lambda request, perm="core.view_claimtype": request.user.has_perm(perm)},
+                ],
+            },
+            {
+                "title": _("Payroll & Bonus"),
+                "separator": True,
+                "items": [
+                    {"title": _("Payroll"), "icon": "payments", "link": reverse_lazy("admin:core_payroll_changelist"), "permission": lambda request, perm="core.view_payroll": request.user.has_perm(perm)},
+                    {"title": _("Tetapan Payroll"), "icon": "tune", "link": reverse_lazy("admin:core_payrollsettings_changelist"), "permission": lambda request, perm="core.view_payrollsettings": request.user.has_perm(perm)},
+                    {"title": _("Bonus / Insentif"), "icon": "emoji_events", "link": reverse_lazy("admin:core_bonus_changelist"), "permission": lambda request, perm="core.view_bonus": request.user.has_perm(perm)},
+                    {"title": _("Slip Gaji (Log E-mel)"), "icon": "mail", "link": reverse_lazy("admin:payslips_payslipemaillog_changelist"), "permission": lambda request, perm="payslips.view_payslipemaillog": request.user.has_perm(perm)},
+                ],
+            },
+            {
+                "title": _("Jabatan"),
+                "separator": True,
+                "items": [
+                    {"title": _("Jabatan"), "icon": "corporate_fare", "link": reverse_lazy("admin:core_department_changelist"), "permission": lambda request, perm="core.view_department": request.user.has_perm(perm)},
+                    {"title": _("Pengurus Jabatan"), "icon": "supervisor_account", "link": reverse_lazy("admin:governance_departmentmanager_changelist"), "permission": lambda request, perm="governance.view_departmentmanager": request.user.has_perm(perm)},
+                ],
+            },
+            {
+                "title": _("Dokumen"),
+                "separator": True,
+                "items": [
+                    {"title": _("Dokumen Pekerja"), "icon": "folder_open", "link": reverse_lazy("admin:documents_employeedocument_changelist"), "permission": lambda request, perm="documents.view_employeedocument": request.user.has_perm(perm)},
+                    {"title": _("Kategori Dokumen"), "icon": "category", "link": reverse_lazy("admin:documents_documentcategory_changelist"), "permission": lambda request, perm="documents.view_documentcategory": request.user.has_perm(perm)},
+                    {"title": _("Keperluan Dokumen"), "icon": "assignment_turned_in", "link": reverse_lazy("admin:documents_jobdocumentrequirement_changelist"), "permission": lambda request, perm="documents.view_jobdocumentrequirement": request.user.has_perm(perm)},
+                ],
+            },
+            {
+                "title": _("Onboarding & Offboarding"),
+                "separator": True,
+                "items": [
+                    {"title": _("Kes Onboarding"), "icon": "person_add", "link": reverse_lazy("admin:onboarding_onboardingcase_changelist"), "permission": lambda request, perm="onboarding.view_onboardingcase": request.user.has_perm(perm)},
+                    {"title": _("Templat Onboarding"), "icon": "library_books", "link": reverse_lazy("admin:onboarding_onboardingtemplate_changelist"), "permission": lambda request, perm="onboarding.view_onboardingtemplate": request.user.has_perm(perm)},
+                    {"title": _("Kes Offboarding"), "icon": "person_remove", "link": reverse_lazy("admin:offboarding_offboardingcase_changelist"), "permission": lambda request, perm="offboarding.view_offboardingcase": request.user.has_perm(perm)},
+                ],
+            },
+            {
+                "title": _("Penilaian Prestasi"),
+                "separator": True,
+                "items": [
+                    {"title": _("Penilaian"), "icon": "star_rate", "link": reverse_lazy("admin:appraisals_appraisal_changelist"), "permission": lambda request, perm="appraisals.view_appraisal": request.user.has_perm(perm)},
+                    {"title": _("Kitaran Penilaian"), "icon": "autorenew", "link": reverse_lazy("admin:appraisals_appraisalcycle_changelist"), "permission": lambda request, perm="appraisals.view_appraisalcycle": request.user.has_perm(perm)},
+                ],
+            },
+            {
+                "title": _("Tetapan Sistem"),
+                "separator": True,
+                "items": [
+                    {"title": _("Peranan"), "icon": "badge", "link": reverse_lazy("admin:rbac_role_changelist"), "permission": lambda request, perm="rbac.view_role": request.user.has_perm(perm)},
+                    {"title": _("Statutori Syarikat"), "icon": "account_balance", "link": reverse_lazy("admin:statutory_companystatutory_changelist"), "permission": lambda request, perm="statutory.view_companystatutory": request.user.has_perm(perm)},
+                    {"title": _("Statutori Pekerja"), "icon": "contact_page", "link": reverse_lazy("admin:statutory_employeestatutory_changelist"), "permission": lambda request, perm="statutory.view_employeestatutory": request.user.has_perm(perm)},
+                    {"title": _("Import Pukal"), "icon": "upload_file", "link": reverse_lazy("admin:bulkimport_importjob_changelist"), "permission": lambda request, perm="bulkimport.view_importjob": request.user.has_perm(perm)},
+                    {"title": _("Log Audit"), "icon": "history", "link": reverse_lazy("admin:governance_auditlog_changelist"), "permission": lambda request, perm="governance.view_auditlog": request.user.has_perm(perm)},
+                ],
+            },
+        ],
+    },
+}
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
