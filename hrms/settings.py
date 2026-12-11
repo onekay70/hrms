@@ -7,6 +7,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+
+def _load_env_file(path):
+    """Baca fail .env jika ada. Nilai sebenar dalam persekitaran diutamakan."""
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, value)
+
+
+_load_env_file(BASE_DIR / ".env")
+
 # Nilai produksi diambil dari pemboleh ubah persekitaran. Nilai lalai hanya untuk pembangunan.
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 if DEBUG:
@@ -75,12 +93,36 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "hrms.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# Pangkalan data dari pemboleh ubah persekitaran. Tanpa DJANGO_DB_NAME, guna SQLite.
+_db_name = os.environ.get("DJANGO_DB_NAME", "")
+_db_schema = os.environ.get("DJANGO_DB_SCHEMA", "")
+if _db_name:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _db_name,
+            "USER": os.environ.get("DJANGO_DB_USER", "hrms_app"),
+            "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD", ""),
+            "HOST": os.environ.get("DJANGO_DB_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("DJANGO_DB_PORT", "5432"),
+            "CONN_MAX_AGE": int(os.environ.get("DJANGO_DB_CONN_MAX_AGE", "60")),
+            "OPTIONS": {
+                "connect_timeout": 5,
+                **({"options": f"-c search_path={_db_schema},public"} if _db_schema else {}),
+            },
+        }
     }
-}
+else:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "DJANGO_DB_NAME mesti diisi apabila DJANGO_DEBUG=0. SQLite hanya untuk pembangunan."
+        )
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

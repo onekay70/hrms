@@ -1,0 +1,115 @@
+# Pangkalan data
+
+Projek guna PostgreSQL dalam produksi dan SQLite hanya untuk pembangunan awal.
+Pilihan dibuat oleh `DJANGO_DB_NAME`. Jika pemboleh ubah itu kosong, Django guna `db.sqlite3`.
+
+## Sediakan PostgreSQL
+
+1. Jalankan skrip persediaan sekali. Ia cipta peranan `hrms_app`, jadikan peranan itu pemilik pangkalan data `hrms`, dan cipta skema `hrms`.
+
+```bash
+psql -U postgres -d hrms -v ON_ERROR_STOP=1 -f scripts/db/setup.sql \
+     -v app_password="$(grep '^DJANGO_DB_PASSWORD=' .env | cut -d= -f2-)"
+```
+
+Skrip mesti dijalankan dengan `-d hrms`. Ia panggil `REASSIGN OWNED BY postgres TO hrms_app`, jadi jadual yang dicipta superuser bertukar milik kepada `hrms_app`.
+
+2. Semak sambungan:
+
+```bash
+set -a; . ./.env; set +a
+PGPASSWORD="$DJANGO_DB_PASSWORD" psql -h 127.0.0.1 -U hrms_app -d hrms -c "select current_schema()"
+```
+
+3. Cipta jadual:
+
+```bash
+scripts/db/migrate.sh up
+```
+
+## Pemboleh ubah persekitaran
+
+| Nama | Lalai | Keterangan |
+| --- | --- | --- |
+| `DJANGO_DB_NAME` | kosong | Nama pangkalan data. Kosong bermaksud SQLite |
+| `DJANGO_DB_USER` | `hrms_app` | Peranan PostgreSQL |
+| `DJANGO_DB_PASSWORD` | kosong | Kata laluan peranan |
+| `DJANGO_DB_HOST` | `127.0.0.1` | Hos |
+| `DJANGO_DB_PORT` | `5432` | Port |
+| `DJANGO_DB_SCHEMA` | kosong | Skema carian, contoh `hrms` |
+| `DJANGO_DB_CONN_MAX_AGE` | `60` | Saat sambungan kekal |
+
+Nilai ini dibaca dari fail `.env` di akar projek. Fail itu tidak masuk git. Salin `.env.example` sebagai titik mula.
+
+Jika `DJANGO_DEBUG=0` dan `DJANGO_DB_NAME` kosong, aplikasi berhenti dengan mesej jelas.
+
+## Migrasi: padanan Flyway
+
+Django sudah ada sistem migrasi berversi. Ia buat kerja yang sama seperti Flyway.
+
+| Flyway | Django |
+| --- | --- |
+| `V1__init.sql` | `app/migrations/0001_initial.py` |
+| `flyway_schema_history` | Jadual `django_migrations` |
+| `flyway migrate` | `python manage.py migrate` |
+| `flyway info` | `python manage.py showmigrations --plan` |
+| `flyway validate` | `python manage.py makemigrations --check` |
+| Skrip SQL | Migrasi Python atau `migrations.RunSQL` |
+
+Tidak perlu pasang Flyway. Guna skrip pembalut ini:
+
+```bash
+scripts/db/migrate.sh status   # senarai migrasi dan status
+scripts/db/migrate.sh plan     # langkah yang akan dijalankan
+scripts/db/migrate.sh up       # pasang semua migrasi
+scripts/db/migrate.sh check    # gagal jika model tiada migrasi
+scripts/db/migrate.sh new core # cipta migrasi baru
+```
+
+Peraturan penting, sama seperti Flyway:
+
+- Jangan ubah migrasi yang sudah masuk git. Cipta migrasi baru.
+- Semua migrasi mesti masuk git bersama kod.
+- Jalankan `migrate.sh check` dalam CI. Ia gagal jika model berubah tanpa migrasi.
+
+### Migrasi data
+
+Untuk ubah data, bukan struktur, cipta migrasi kosong:
+
+```bash
+python manage.py makemigrations core --empty --name isi_data_statutori
+```
+
+Tulis kod dalam `migrations.RunPython(forwards, backwards)`.
+
+## Ujian
+
+Django cipta pangkalan data `test_hrms` setiap kali ujian berjalan, kemudian buang. Peranan `hrms_app` mesti ada hak `CREATEDB`. Skrip `setup.sql` sudah beri hak itu.
+
+```bash
+python manage.py test
+```
+
+## Pindah data dari SQLite
+
+Jika mahu bawa data sedia ada (`admin`, `emp001`):
+
+```bash
+# 1. Eksport dari SQLite
+DJANGO_DB_NAME= python manage.py dumpdata --natural-primary --natural-foreign \
+    -e contenttypes -e auth.Permission -e sessions > /tmp/hrms.json
+
+# 2. Muat ke PostgreSQL (fail .env mesti ada)
+python manage.py loaddata /tmp/hrms.json
+```
+
+Padam `/tmp/hrms.json` selepas selesai kerana ia ada data peribadi.
+
+## Sandaran
+
+```bash
+pg_dump -h 127.0.0.1 -U hrms_app -Fc hrms > hrms-$(date +%F).dump
+pg_restore -h 127.0.0.1 -U hrms_app -d hrms --clean --if-exists hrms-2026-12-10.dump
+```
+
+Letak arahan `pg_dump` dalam cron harian dan simpan salinan di luar mesin ini.

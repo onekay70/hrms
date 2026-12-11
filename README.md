@@ -63,7 +63,37 @@ python manage.py test
 
 ## Tetapan produksi
 
+Panduan pangkalan data penuh ada di [`docs/database.md`](docs/database.md).
+
 Semua nilai di bawah diambil dari pemboleh ubah persekitaran. Nilai lalai hanya untuk pembangunan.
+
+### Pangkalan data
+
+Pembangunan boleh guna SQLite. Produksi mesti guna PostgreSQL.
+
+```bash
+DJANGO_DB_NAME=hrms
+DJANGO_DB_USER=hrms_app
+DJANGO_DB_PASSWORD=<kata laluan peranan>
+DJANGO_DB_HOST=127.0.0.1
+DJANGO_DB_PORT=5432
+DJANGO_DB_SCHEMA=hrms
+```
+
+Salin `.env.example` ke `.env` dan isi nilai. Fail `.env` tidak masuk git.
+
+Sediakan peranan dan skema sekali:
+
+```bash
+psql -U postgres -d hrms -v ON_ERROR_STOP=1 -f scripts/db/setup.sql \
+     -v app_password="$(grep '^DJANGO_DB_PASSWORD=' .env | cut -d= -f2-)"
+```
+
+Kemudian cipta jadual:
+
+```bash
+scripts/db/migrate.sh up
+```
 
 ### Asas
 
