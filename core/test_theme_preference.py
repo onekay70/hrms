@@ -45,6 +45,11 @@ class ThemePreferenceTests(TestCase):
         response = self.client.get("/ess/")
         self.assertContains(response, 'data-bs-theme="dark"')
 
+    def test_tanpa_tema_akaun_tiada_atribut(self):
+        self.client.force_login(self.pengguna)
+        response = self.client.get("/ess/")
+        self.assertContains(response, '<html lang="ms">')
+
     def test_tema_akaun_boleh_ditukar(self):
         UserPreference.objects.create(user=self.pengguna, theme="gelap")
         self.client.force_login(self.pengguna)

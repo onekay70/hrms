@@ -12,7 +12,12 @@
 // Pilih tema sebelum halaman dilukis supaya warna tidak berkelip.
 // Tema akaun diutamakan; localStorage hanya untuk pengguna tanpa tetapan.
 (function () {
-    if (document.documentElement.hasAttribute("data-bs-theme")) { return; }
+    var temaAkaun = document.documentElement.getAttribute("data-bs-theme");
+    if (temaAkaun) {
+        // Selaraskan pelayar dengan tema akaun supaya halaman log masuk sama.
+        localStorage.setItem("hrmsTema", temaAkaun === "dark" ? "gelap" : "cerah");
+        return;
+    }
     var pilihan = localStorage.getItem("hrmsTema");
     if (pilihan === "gelap") { document.documentElement.setAttribute("data-bs-theme", "dark"); }
     if (pilihan === "cerah") { document.documentElement.setAttribute("data-bs-theme", "light"); }
@@ -132,6 +137,21 @@ if (ruangKerja) {
     ruangKerja.addEventListener("change", function () { window.location.href = this.value; });
 }
 </script>
+{% if not tema_pengguna %}
+<script>
+// Segerakkan pilihan tema lama dalam pelayar ke akaun pada muat pertama.
+(function () {
+    var pilihan = localStorage.getItem("hrmsTema");
+    if (pilihan !== "gelap" && pilihan !== "cerah") { return; }
+    fetch("{% url 'theme_save' %}", {
+        method: "POST",
+        headers: {"X-CSRFToken": "{{ csrf_token }}", "Content-Type": "application/x-www-form-urlencoded"},
+        body: "theme=" + pilihan,
+        keepalive: true
+    });
+})();
+</script>
+{% endif %}
 {% else %}{% block auth_content %}{% endblock %}{% endif %}
 <!-- Modal HTMX dikongsi. Kandungan diisi dari partial borang. -->
 <div class="modal fade" id="hrmsModal" tabindex="-1" aria-hidden="true">
@@ -140,7 +160,7 @@ if (ruangKerja) {
     </div>
 </div>
 <script>
-// Tukar tema cerah/gelap dan simpan pilihan dalam pelayar.
+// Tukar tema cerah/gelap dan simpan pilihan pada akaun dan pelayar.
 (function () {
     var butang = document.getElementById("hrmsThemeToggle");
     if (!butang) { return; }
