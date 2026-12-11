@@ -50,3 +50,25 @@ class LoginRedirectTests(TestCase):
         self.assertRedirects(
             response, reverse("employee_list"), fetch_redirect_response=False
         )
+
+    def test_next_luar_tidak_diterima(self):
+        response = self._login(self.staf, next_url="https://contoh.luar/masuk")
+        self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
+
+    def test_next_ke_login_tidak_buat_gelung(self):
+        response = self._login(self.pengguna, next_url=reverse("login"))
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False
+        )
+
+    def test_pengguna_sudah_masuk_tidak_nampak_borang(self):
+        self.client.force_login(self.staf)
+        response = self.client.get(reverse("login"))
+        self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
+
+    def test_pengguna_biasa_sudah_masuk_dihantar_ke_dashboard(self):
+        self.client.force_login(self.pengguna)
+        response = self.client.get(reverse("login"))
+        self.assertRedirects(
+            response, reverse("dashboard"), fetch_redirect_response=False
+        )

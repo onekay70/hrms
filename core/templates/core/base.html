@@ -40,7 +40,7 @@
         <div class="workspace">
             <label class="workspace-label" for="hrmsWorkspace">Ruang kerja</label>
             <select class="form-select form-select-sm" id="hrmsWorkspace">
-                <option value="/" selected>Portal HR</option>
+                <option value="/" selected>Portal Staf</option>
                 <option value="/admin/">Admin Django</option>
             </select>
         </div>
@@ -125,11 +125,10 @@
     if (bestLink) { bestLink.classList.add("active"); }
 })();
 // Tukar ruang kerja antara portal dan panel admin.
-document.addEventListener("change", function (e) {
-    if (e.target && e.target.id === "hrmsWorkspace" && e.target.value) {
-        window.location.href = e.target.value;
-    }
-});
+var ruangKerja = document.getElementById("hrmsWorkspace");
+if (ruangKerja) {
+    ruangKerja.addEventListener("change", function () { window.location.href = this.value; });
+}
 </script>
 {% else %}{% block auth_content %}{% endblock %}{% endif %}
 <!-- Modal HTMX dikongsi. Kandungan diisi dari partial borang. -->

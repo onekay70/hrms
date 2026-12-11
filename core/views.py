@@ -19,14 +19,14 @@ from governance.models import DepartmentManager
 class HrmsLoginView(LoginView):
     """Staf Django masuk terus ke /admin/; pengguna portal masuk ke dashboard."""
     template_name = "core/login.html"
+    redirect_authenticated_user = True
 
     def get_success_url(self):
+        # Elak gelung bila ?next= menunjuk kembali ke halaman log masuk.
         url = self.get_redirect_url()
-        if url:
+        if url and url != self.request.path:
             return url
-        if self.request.user.is_staff:
-            return "/admin/"
-        return reverse("dashboard")
+        return "/admin/" if self.request.user.is_staff else reverse("dashboard")
 
 
 def payroll_ytd(employee, month, exclude_pk=None):
