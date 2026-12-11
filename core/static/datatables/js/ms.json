@@ -1,0 +1,17 @@
+{
+  "sProcessing": "Sedang diproses...",
+  "sLengthMenu": "Tunjuk _MENU_ rekod",
+  "sZeroRecords": "Tiada rekod dijumpai",
+  "sInfo": "Tunjuk _START_ hingga _END_ daripada _TOTAL_ rekod",
+  "sInfoEmpty": "Tunjuk 0 hingga 0 daripada 0 rekod",
+  "sInfoFiltered": "(ditapis daripada _MAX_ rekod)",
+  "sInfoPostFix": "",
+  "sSearch": "Cari:",
+  "sUrl": "",
+  "oPaginate": {
+    "sFirst": "Pertama",
+    "sPrevious": "Sebelumnya",
+    "sNext": "Seterusnya",
+    "sLast": "Terakhir"
+  }
+}

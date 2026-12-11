@@ -1,5 +1,10 @@
 {% extends "core/base.html" %}
+{% load assets %}
 {% block title %}Pekerja - HRMS{% endblock %}
+{% block extra_head %}
+<!-- DataTables 2.3.8 Bootstrap 5 dipasang secara lokal. Carian, susunan dan halaman dikendalikan dalam pelayar. -->
+<link rel="stylesheet" href="{% asset 'datatables/css/dataTables.bootstrap5.min.css' %}">
+{% endblock %}
 {% block content %}
 <div class="page-head">
     <div><h1>Pekerja</h1><p class="muted">Senarai semua pekerja</p></div>
@@ -7,17 +12,9 @@
 </div>
 <div class="card">
     <div class="card-body">
-        <form method="get" class="row g-2 mb-3">
-            <div class="col-12 col-md">
-                <input class="form-control" type="text" name="q" value="{{ q }}" placeholder="Cari nama, no pekerja atau email...">
-            </div>
-            <div class="col-12 col-md-auto">
-                <button class="btn btn-outline-secondary w-100" type="submit">Cari</button>
-            </div>
-        </form>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead><tr><th>No.</th><th>Nama</th><th>Jabatan</th><th>Jawatan</th><th>Status</th><th></th></tr></thead>
+            <table id="employeeTable" class="table table-hover align-middle mb-0 datatable" data-order="[1, 'asc']">
+                <thead><tr><th>No.</th><th>Nama</th><th>Jabatan</th><th>Jawatan</th><th>Status</th><th data-orderable="false"></th></tr></thead>
                 <tbody>
                 {% for emp in employees %}
                     <tr>
@@ -37,4 +34,17 @@
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% asset 'datatables/js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% asset 'datatables/js/dataTables.min.js' %}"></script>
+<script src="{% asset 'datatables/js/dataTables.bootstrap5.min.js' %}"></script>
+<script>
+new DataTable('#employeeTable', {
+    language: {url: '{% asset 'datatables/js/ms.json' %}'},
+    pageLength: 25,
+    lengthMenu: [10, 25, 50, 100, -1],
+    layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'}
+});
+</script>
 {% endblock %}

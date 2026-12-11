@@ -2,7 +2,7 @@ import csv
 from datetime import date, datetime
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, Sum
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -72,12 +72,10 @@ def dashboard(request):
 
 @login_required
 def employee_list(request):
-    q = request.GET.get("q", "")
     employees = Employee.objects.select_related("department")
     if not is_hr(request.user):
         employees = employees.filter(department_id__in=managed_department_ids(request.user))
-    if q: employees = employees.filter(Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(emp_no__icontains=q) | Q(email__icontains=q))
-    return render(request, "core/employee_list.html", {"employees": employees, "q": q})
+    return render(request, "core/employee_list.html", {"employees": employees})
 
 @login_required
 def employee_form(request, pk=None):

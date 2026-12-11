@@ -8,6 +8,7 @@
 <!-- Bootstrap 5.3.9 dipasang secara lokal supaya aplikasi tidak bergantung pada CDN. -->
 <link rel="stylesheet" href="{% asset 'bootstrap/css/bootstrap.min.css' %}">
 <link rel="stylesheet" href="{% asset 'core/style.css' %}">
+{% block extra_head %}{% endblock %}
 </head>
 <body>
 {% if user.is_authenticated %}
@@ -109,5 +110,6 @@
 </script>
 {% else %}{% block auth_content %}{% endblock %}{% endif %}
 <script src="{% asset 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
 </body>
 </html>

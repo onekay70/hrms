@@ -9,6 +9,7 @@ Sistem pengurusan sumber manusia (HRMS) berasaskan Django. Antara muka dalam Bah
 - `reportlab` (PDF slip gaji)
 - `openpyxl` (import pukal)
 - Bootstrap 5.3.9 (UI) — dipasang secara lokal, tiada CDN. Lihat bahagian UI di bawah.
+- DataTables 2.3.8 + jQuery 3.7.1 (jadual pekerja dan payroll) — dipasang secara lokal, tiada CDN. Lihat bahagian UI di bawah.
 
 Pasang:
 
@@ -43,6 +44,7 @@ python manage.py runserver 127.0.0.1:8000
 | `notifications/` | Notifikasi dalam sistem dan e-mel (pilihan) |
 | `hrcommon/` | Fungsi kongsi sahaja. Tiada model atau template, tidak didaftar dalam `INSTALLED_APPS` |
 | `core/static/bootstrap/` | Bootstrap 5.3.9 lokal: `css/bootstrap.min.css`, `js/bootstrap.bundle.min.js`, `LICENSE` (MIT) |
+| `core/static/datatables/` | DataTables 2.3.8 (Bootstrap 5) + jQuery 3.7.1 lokal, dengan `LICENSE.txt` dan `LICENSE-jQuery.txt` (MIT) |
 
 ## UI
 
@@ -58,6 +60,23 @@ Antara muka guna Bootstrap 5.3.9 yang dipasang secara lokal dalam projek. Aplika
 `base.html` muat fail ini melalui tag `{% asset 'bootstrap/css/bootstrap.min.css' %}` dan `{% asset 'bootstrap/js/bootstrap.bundle.min.js' %}`. Tag itu tambah `?v=<masa ubah fail>`, jadi pelayar ambil versi baru bila fail berubah.
 
 Untuk naik taraf Bootstrap: muat turun fail versi baru, ganti kedua-dua fail dalam `core/static/bootstrap/`, kemas kini `LICENSE`, dan semak semula halaman utama dalam pelayar. Jangan tukar kepada CDN tanpa sebab jelas.
+
+### DataTables (jadual pekerja dan payroll)
+
+Jadual pekerja (`#employeeTable`) dan payroll (`#payrollTable`) guna DataTables 2.3.8 dengan integrasi Bootstrap 5, dipasang secara lokal supaya aplikasi tidak bergantung pada CDN. DataTables menambah carian, susunan ikut lajur, pilihan bilangan rekod per halaman dan pembahagian halaman.
+
+| Fail | Guna |
+| --- | --- |
+| `core/static/datatables/js/jquery-3.7.1.min.js` | jQuery 3.7.1. Keperluan DataTables 2.3.8 (masih guna jQuery) |
+| `core/static/datatables/js/dataTables.min.js` | Teras DataTables 2.3.8 |
+| `core/static/datatables/js/dataTables.bootstrap5.min.js` | Integrasi Bootstrap 5 untuk DataTables |
+| `core/static/datatables/css/dataTables.bootstrap5.min.css` | Gaya DataTables Bootstrap 5 |
+| `core/static/datatables/js/ms.json` | Teks Bahasa Melayu untuk carian, halaman dan maklumat rekod |
+| `core/static/datatables/LICENSE.txt`, `LICENSE-jQuery.txt` | Lesen MIT DataTables dan jQuery |
+
+Fail DataTables hanya dimuat pada halaman pekerja dan payroll melalui blok `extra_head` dan `extra_scripts` dalam `base.html`. Halaman lain tidak memuat fail ini. Carian dan susunan dikendalikan dalam pelayar; `employee_list` di pelayan tidak lagi menerima carian `?q=` dan menghantar semua pekerja yang boleh dilihat pengguna. Jadual yang dibina di pelayan atau diubah (seperti jadual yang ada borang dan butang padam) tetap berfungsi kerana DataTables membaca baris yang sudah ada dalam HTML. Lajur wang payroll guna nilai `data-order` numerik supaya susunan ikut nilai sebenar dan bukan teks (contoh: RM 900 sebelum RM 1,000 dan RM 10,000).
+
+Untuk naik taraf DataTables: muat turun fail versi baru, ganti fail dalam `core/static/datatables/`, kemas kini lesen, dan semak semula halaman pekerja dan payroll dalam pelayar.
 
 ## Peranan
 
@@ -139,9 +158,9 @@ Jika belum ada HTTPS, set `DJANGO_SECURE_SSL_REDIRECT=0` dan `DJANGO_SECURE_HSTS
 python manage.py collectstatic
 ```
 
-`STATIC_ROOT` ialah `staticfiles/`. Hidangkan folder itu melalui pelayan web. Fail sumber berada dalam `core/static/`, termasuk Bootstrap lokal dalam `core/static/bootstrap/`.
+`STATIC_ROOT` ialah `staticfiles/`. Hidangkan folder itu melalui pelayan web. Fail sumber berada dalam `core/static/`, termasuk Bootstrap lokal dalam `core/static/bootstrap/` dan DataTables lokal dalam `core/static/datatables/`.
 
-`base.html` guna tag `{% asset 'core/style.css' %}` dan `{% asset 'bootstrap/css/bootstrap.min.css' %}`. Tag ini tambah `?v=<masa ubah fail>` secara automatik, jadi pelayar ambil versi baru bila fail berubah. Tiada pautan CDN untuk CSS atau JS Bootstrap.
+`base.html` guna tag `{% asset 'core/style.css' %}` dan `{% asset 'bootstrap/css/bootstrap.min.css' %}`. Tag ini tambah `?v=<masa ubah fail>` secara automatik, jadi pelayar ambil versi baru bila fail berubah. Tiada pautan CDN untuk CSS atau JS Bootstrap, DataTables atau jQuery.
 
 ### Fail media
 

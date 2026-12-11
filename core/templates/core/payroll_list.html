@@ -1,5 +1,10 @@
 {% extends "core/base.html" %}
+{% load assets %}
 {% block title %}Payroll - HRMS{% endblock %}
+{% block extra_head %}
+<!-- DataTables 2.3.8 Bootstrap 5 dipasang secara lokal. Carian, susunan dan halaman dikendalikan dalam pelayar. -->
+<link rel="stylesheet" href="{% asset 'datatables/css/dataTables.bootstrap5.min.css' %}">
+{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Payroll</h1><p class="muted">Gaji bulan {{ month|date:"F Y" }}</p></div><a class="btn btn-outline-secondary" href="{% url 'payroll_bank_export' %}?month={{ month|date:'Y-m' }}">Export Bank CSV</a></div>
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
@@ -33,15 +38,15 @@
 <div class="card">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead><tr><th>Pekerja</th><th>Kasar</th><th>Bonus</th><th>Claim</th><th>PCB</th><th>Bersih</th><th>Status</th><th></th></tr></thead>
+            <table id="payrollTable" class="table table-hover align-middle mb-0 datatable" data-order="[0, 'asc']">
+                <thead><tr><th>Pekerja</th><th>Kasar</th><th>Bonus</th><th>Claim</th><th>PCB</th><th>Bersih</th><th>Status</th><th data-orderable="false"></th></tr></thead>
                 <tbody>{% for p in payrolls %}<tr>
                     <td>{{ p.employee.full_name }}<br><small class="text-secondary">{{ p.employee.emp_no }}</small></td>
-                    <td>RM {{ p.gross_pay|floatformat:2 }}</td>
-                    <td>RM {{ p.bonus|floatformat:2 }}</td>
-                    <td>RM {{ p.claim_reimbursement|floatformat:2 }}</td>
-                    <td>RM {{ p.pcb|floatformat:2 }}</td>
-                    <td><strong>RM {{ p.net_pay|floatformat:2 }}</strong></td>
+                    <td data-order="{{ p.gross_pay|floatformat:2 }}">RM {{ p.gross_pay|floatformat:2 }}</td>
+                    <td data-order="{{ p.bonus|floatformat:2 }}">RM {{ p.bonus|floatformat:2 }}</td>
+                    <td data-order="{{ p.claim_reimbursement|floatformat:2 }}">RM {{ p.claim_reimbursement|floatformat:2 }}</td>
+                    <td data-order="{{ p.pcb|floatformat:2 }}">RM {{ p.pcb|floatformat:2 }}</td>
+                    <td data-order="{{ p.net_pay|floatformat:2 }}"><strong>RM {{ p.net_pay|floatformat:2 }}</strong></td>
                     <td><span class="badge {{ p.status }}">{{ p.get_status_display }}</span></td>
                     <td class="actions"><a class="btn btn-sm btn-outline-primary" href="{% url 'payroll_edit' p.pk %}">Edit</a><a class="btn btn-sm btn-outline-secondary" href="{% url 'payroll_payslip' p.pk %}">Payslip</a></td>
                 </tr>{% empty %}<tr><td colspan="8">Tiada rekod payroll.</td></tr>{% endfor %}</tbody>
@@ -49,4 +54,17 @@
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% asset 'datatables/js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% asset 'datatables/js/dataTables.min.js' %}"></script>
+<script src="{% asset 'datatables/js/dataTables.bootstrap5.min.js' %}"></script>
+<script>
+new DataTable('#payrollTable', {
+    language: {url: '{% asset 'datatables/js/ms.json' %}'},
+    pageLength: 25,
+    lengthMenu: [10, 25, 50, 100, -1],
+    layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'}
+});
+</script>
 {% endblock %}
