@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head"><div><h1>Onboarding Saya</h1><p class="muted">Senarai semak permulaan kerja anda</p></div></div>
 {% if case %}
-<div class="card"><p><strong>{{ case.employee.full_name }}</strong> · Mula {{ case.start_date }} · {{ case.progress }}% selesai</p><div style="background:#e5e7eb;border-radius:6px;height:10px;"><div style="background:#2563eb;height:10px;border-radius:6px;width:{{ case.progress }}%;"></div></div></div>
+<div class="card"><p><strong>{{ case.employee.full_name }}</strong> · Mula {{ case.start_date }} · {{ case.progress }}% selesai</p><div class="bar"><span style="width:{{ case.progress }}%"></span></div></div>
 <div class="card"><table class="table table-hover align-middle"><thead><tr><th>Tugasan</th><th>Kategori</th><th>Tarikh Akhir</th><th>Status</th><th></th></tr></thead><tbody>
 {% for t in case.tasks.all %}<tr>
     <td>{{ t.title }}{% if t.description %}<br><small>{{ t.description }}</small>{% endif %}</td>

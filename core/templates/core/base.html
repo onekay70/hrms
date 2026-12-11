@@ -8,6 +8,14 @@
 <!-- Bootstrap 5.3.9 dipasang secara lokal supaya aplikasi tidak bergantung pada CDN. -->
 <link rel="stylesheet" href="{% asset 'bootstrap/css/bootstrap.min.css' %}">
 <link rel="stylesheet" href="{% asset 'core/style.css' %}">
+<script>
+// Pilih tema sebelum halaman dilukis supaya warna tidak berkelip.
+(function () {
+    var pilihan = localStorage.getItem("hrmsTema");
+    if (pilihan === "gelap") { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    if (pilihan === "cerah") { document.documentElement.setAttribute("data-bs-theme", "light"); }
+})();
+</script>
 {% block extra_head %}{% endblock %}
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -28,6 +36,15 @@
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#hrmsSidebar" aria-label="Tutup menu"></button>
         </div>
         <div class="brand d-none d-lg-block">HRMS</div>
+        {% if user.is_staff %}
+        <div class="workspace">
+            <label class="workspace-label" for="hrmsWorkspace">Ruang kerja</label>
+            <select class="form-select form-select-sm" id="hrmsWorkspace">
+                <option value="/" selected>Portal HR</option>
+                <option value="/admin/">Admin Django</option>
+            </select>
+        </div>
+        {% endif %}
         <nav>
             <details class="nav-group"><summary>Portal</summary><div class="nav-links">
                 <a href="/ess/">Portal Saya</a>
@@ -72,11 +89,11 @@
                 <a href="{% url 'governance:audit_list' %}">Audit Log</a>
                 {% endif %}
                 {% if user.is_superuser %}<a href="{% url 'rbac:role_list' %}">Peranan dan Akses</a>{% endif %}
-                {% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
             </div></details>
         </nav>
         <div class="user-box">
             <span class="text-truncate">{{ user.username }}</span>
+            <button type="button" class="btn btn-link link-btn theme-toggle" id="hrmsThemeToggle" aria-pressed="false">Tema gelap</button>
             <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-link link-btn">Logout</button></form>
         </div>
     </aside>
@@ -107,6 +124,12 @@
     if (bestGroup) { bestGroup.open = true; }
     if (bestLink) { bestLink.classList.add("active"); }
 })();
+// Tukar ruang kerja antara portal dan panel admin.
+document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "hrmsWorkspace" && e.target.value) {
+        window.location.href = e.target.value;
+    }
+});
 </script>
 {% else %}{% block auth_content %}{% endblock %}{% endif %}
 <!-- Modal HTMX dikongsi. Kandungan diisi dari partial borang. -->
@@ -115,6 +138,30 @@
         <div class="modal-content" id="modalContent"></div>
     </div>
 </div>
+<script>
+// Tukar tema cerah/gelap dan simpan pilihan dalam pelayar.
+(function () {
+    var butang = document.getElementById("hrmsThemeToggle");
+    if (!butang) { return; }
+    function gelapSekarang() {
+        var attr = document.documentElement.getAttribute("data-bs-theme");
+        if (attr) { return attr === "dark"; }
+        return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    function selaras() {
+        var gelap = gelapSekarang();
+        butang.textContent = gelap ? "Tema cerah" : "Tema gelap";
+        butang.setAttribute("aria-pressed", gelap ? "true" : "false");
+    }
+    butang.addEventListener("click", function () {
+        var gelap = !gelapSekarang();
+        document.documentElement.setAttribute("data-bs-theme", gelap ? "dark" : "light");
+        localStorage.setItem("hrmsTema", gelap ? "gelap" : "cerah");
+        selaras();
+    });
+    selaras();
+})();
+</script>
 <script src="{% asset 'htmx/htmx.min.js' %}"></script>
 <script>
 // Buka modal selepas HTMX masukkan borang, tutup modal bila pelayan hantar trigger.

@@ -5,7 +5,7 @@
 <div class="card"><div class="tabs"><a href="{% url 'offboarding:offboarding_list' %}" class="{% if not status %}active{% endif %}">Semua</a><a href="?status=in_progress" class="{% if status == 'in_progress' %}active{% endif %}">Sedang Berjalan</a><a href="?status=completed" class="{% if status == 'completed' %}active{% endif %}">Selesai</a><a href="?status=cancelled" class="{% if status == 'cancelled' %}active{% endif %}">Dibatalkan</a></div>
 <table class="table table-hover align-middle"><thead><tr><th>Pekerja</th><th>Sebab</th><th>Hari Terakhir</th><th>Kemajuan</th><th>Status</th><th></th></tr></thead><tbody>
 {% for c in cases %}<tr><td>{{ c.employee.full_name }}<br><small>{{ c.employee.job_title }}</small></td><td>{{ c.get_reason_display }}</td><td>{{ c.last_working_day }}</td>
-<td><div style="background:#e5e7eb;border-radius:6px;height:8px;width:120px;display:inline-block;vertical-align:middle;"><div style="background:#2563eb;height:8px;border-radius:6px;width:{{ c.progress }}%;"></div></div> {{ c.progress }}%</td>
+<td><div class="bar bar-sm"><span style="width:{{ c.progress }}%"></span></div> {{ c.progress }}%</td>
 <td><span class="badge {% if c.status == 'completed' %}approved{% elif c.status == 'cancelled' %}rejected{% else %}pending{% endif %}">{{ c.get_status_display }}</span></td><td><a href="{% url 'offboarding:offboarding_detail' c.pk %}">Buka</a></td></tr>
 {% empty %}<tr><td colspan="6">Tiada offboarding.</td></tr>{% endfor %}</tbody></table></div>
 <div class="card"><a class="btn btn-outline-secondary" href="{% url 'offboarding:template_list' %}">Urus Templat Tugasan</a></div>

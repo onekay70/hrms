@@ -2,16 +2,31 @@ import csv
 from datetime import date, datetime
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
 from django.db.models import Count, F, Sum
 from django.http import HttpResponse, HttpResponseForbidden
 import json
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from .models import Department, Employee, LeaveRequest, Attendance, Payroll, Claim, Bonus
 from .forms import DepartmentForm, EmployeeForm, LeaveRequestForm, AttendanceForm, PayrollGenerateForm, PayrollEditForm, ClaimForm, BonusForm
 from .payroll import calculate_payroll
 from ess.models import EmployeeProfile
 from governance.models import DepartmentManager
+
+
+class HrmsLoginView(LoginView):
+    """Staf Django masuk terus ke /admin/; pengguna portal masuk ke dashboard."""
+    template_name = "core/login.html"
+
+    def get_success_url(self):
+        url = self.get_redirect_url()
+        if url:
+            return url
+        if self.request.user.is_staff:
+            return "/admin/"
+        return reverse("dashboard")
 
 
 def payroll_ytd(employee, month, exclude_pk=None):

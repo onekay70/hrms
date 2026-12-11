@@ -1,7 +1,6 @@
 {% extends "core/base.html" %}
 {% block title %}Laporan HR - HRMS{% endblock %}
 {% block content %}
-<style>.bar{background:#e5e7eb;border-radius:6px;height:10px;width:100%}.bar>span{display:block;background:#2563eb;height:10px;border-radius:6px}.rowbar td{padding:8px 6px}</style>
 <div class="page-head"><div><h1>Laporan dan Analitik HR</h1><p class="muted">Data untuk tahun {{ year }}</p></div>
 <form method="get" class="inline-form d-flex gap-2 flex-wrap align-items-center"><select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form></div>
 
