@@ -119,17 +119,22 @@
 <script>
 // Buka modal selepas HTMX masukkan borang, tutup modal bila pelayan hantar trigger.
 document.addEventListener('htmx:afterSwap', function (e) {
+    var modalEl = document.getElementById('hrmsModal');
+    if (!modalEl) return;
     if (e.detail.target && e.detail.target.id === 'modalContent') {
-        var modalEl = document.getElementById('hrmsModal');
         var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
         if (!modalEl.classList.contains('show')) { modal.show(); }
     }
-});
-document.addEventListener('closeModal', function () {
-    var modalEl = document.getElementById('hrmsModal');
-    if (!modalEl) return;
-    var modal = bootstrap.Modal.getInstance(modalEl);
-    if (modal) { modal.hide(); }
+    // Jawapan berjaya dari borang modal ditujukan semula ke jadual senarai.
+    // Tutup di sini kerana modal masih ada selepas swap.
+    if (e.detail.target && e.detail.target.id !== 'modalContent' && modalEl.classList.contains('show')) {
+        var xhr = e.detail.xhr;
+        var trigger = xhr && xhr.getResponseHeader && xhr.getResponseHeader('HX-Trigger');
+        if (trigger && trigger.indexOf('closeModal') !== -1) {
+            var inst = bootstrap.Modal.getInstance(modalEl);
+            if (inst) { inst.hide(); }
+        }
+    }
 });
 </script>
 <script src="{% asset 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
