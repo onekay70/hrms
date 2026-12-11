@@ -8,6 +8,7 @@ Sistem pengurusan sumber manusia (HRMS) berasaskan Django. Antara muka dalam Bah
 - Django 5.x
 - `reportlab` (PDF slip gaji)
 - `openpyxl` (import pukal)
+- Bootstrap 5.3.9 (UI) — dipasang secara lokal, tiada CDN. Lihat bahagian UI di bawah.
 
 Pasang:
 
@@ -41,6 +42,22 @@ python manage.py runserver 127.0.0.1:8000
 | `roles/` | Middleware akses, context processor menu, arahan pengurusan |
 | `notifications/` | Notifikasi dalam sistem dan e-mel (pilihan) |
 | `hrcommon/` | Fungsi kongsi sahaja. Tiada model atau template, tidak didaftar dalam `INSTALLED_APPS` |
+| `core/static/bootstrap/` | Bootstrap 5.3.9 lokal: `css/bootstrap.min.css`, `js/bootstrap.bundle.min.js`, `LICENSE` (MIT) |
+
+## UI
+
+Antara muka guna Bootstrap 5.3.9 yang dipasang secara lokal dalam projek. Aplikasi tidak bergantung pada CDN, jadi UI berfungsi tanpa internet.
+
+| Fail | Guna |
+| --- | --- |
+| `core/static/bootstrap/css/bootstrap.min.css` | Gaya Bootstrap. Dimuat oleh `base.html` |
+| `core/static/bootstrap/js/bootstrap.bundle.min.js` | JS Bootstrap (termasuk Popper). Dimuat sekali di akhir `base.html` |
+| `core/static/bootstrap/LICENSE` | Lesen MIT Bootstrap 5.3.9 |
+| `core/static/core/style.css` | Gaya aplikasi di atas Bootstrap: menu sisi, kad statistik, warna badge status |
+
+`base.html` muat fail ini melalui tag `{% asset 'bootstrap/css/bootstrap.min.css' %}` dan `{% asset 'bootstrap/js/bootstrap.bundle.min.js' %}`. Tag itu tambah `?v=<masa ubah fail>`, jadi pelayar ambil versi baru bila fail berubah.
+
+Untuk naik taraf Bootstrap: muat turun fail versi baru, ganti kedua-dua fail dalam `core/static/bootstrap/`, kemas kini `LICENSE`, dan semak semula halaman utama dalam pelayar. Jangan tukar kepada CDN tanpa sebab jelas.
 
 ## Peranan
 
@@ -122,9 +139,9 @@ Jika belum ada HTTPS, set `DJANGO_SECURE_SSL_REDIRECT=0` dan `DJANGO_SECURE_HSTS
 python manage.py collectstatic
 ```
 
-`STATIC_ROOT` ialah `staticfiles/`. Hidangkan folder itu melalui pelayan web. Fail sumber berada dalam `core/static/`.
+`STATIC_ROOT` ialah `staticfiles/`. Hidangkan folder itu melalui pelayan web. Fail sumber berada dalam `core/static/`, termasuk Bootstrap lokal dalam `core/static/bootstrap/`.
 
-`base.html` guna tag `{% asset 'core/style.css' %}`. Tag ini tambah `?v=<masa ubah fail>` secara automatik, jadi pelayar ambil versi baru bila fail berubah.
+`base.html` guna tag `{% asset 'core/style.css' %}` dan `{% asset 'bootstrap/css/bootstrap.min.css' %}`. Tag ini tambah `?v=<masa ubah fail>` secara automatik, jadi pelayar ambil versi baru bila fail berubah. Tiada pautan CDN untuk CSS atau JS Bootstrap.
 
 ### Fail media
 
