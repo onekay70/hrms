@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, F, Sum
 from django.http import HttpResponse, HttpResponseForbidden
+import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from .models import Department, Employee, LeaveRequest, Attendance, Payroll, Claim, Bonus
@@ -44,6 +45,16 @@ def can_review_employee(user, employee):
 def parse_month(value):
     try: return datetime.strptime(value, "%Y-%m").date()
     except (TypeError, ValueError): return date.today().replace(day=1)
+
+
+def _is_htmx(request):
+    return request.headers.get("HX-Request") == "true"
+
+
+def _close_modal_response(request, response, target):
+    response["HX-Trigger"] = json.dumps("closeModal")
+    response["HX-Retarget"] = target
+    return response
 
 
 @login_required
@@ -144,9 +155,15 @@ def _leave_table_response(request):
 @login_required
 def leave_form(request):
     if not is_hr(request.user): return HttpResponseForbidden("Akses hanya untuk HR Admin.")
+    status = request.POST.get("status", "") or request.GET.get("status", "")
     form = LeaveRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        form.save(); messages.success(request, "Permohonan cuti telah dihantar."); return redirect("leave_list")
+        form.save(); messages.success(request, "Permohonan cuti telah dihantar.")
+        if _is_htmx(request):
+            return _close_modal_response(request, _leave_table_response(request), "#leaveTableWrap")
+        return redirect("leave_list")
+    if _is_htmx(request):
+        return render(request, "core/partials/leave_form.html", {"form": form, "title": "Mohon Cuti", "status": status})
     return render(request, "core/form.html", {"form": form, "title": "Mohon Cuti"})
 
 @login_required
@@ -226,9 +243,15 @@ def _claim_table_response(request):
 @login_required
 def claim_form(request):
     if not is_hr(request.user): return HttpResponseForbidden("Akses hanya untuk HR Admin.")
+    status = request.POST.get("status", "") or request.GET.get("status", "")
     form = ClaimForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
-        form.save(); messages.success(request, "Claim berjaya dihantar."); return redirect("claim_list")
+        form.save(); messages.success(request, "Claim berjaya dihantar.")
+        if _is_htmx(request):
+            return _close_modal_response(request, _claim_table_response(request), "#claimTableWrap")
+        return redirect("claim_list")
+    if _is_htmx(request):
+        return render(request, "core/partials/claim_form.html", {"form": form, "title": "Hantar Claim", "status": status})
     return render(request, "core/claim_form.html", {"form": form, "title": "Hantar Claim"})
 
 @login_required
@@ -286,9 +309,16 @@ def _bonus_table_response(request):
 @login_required
 def bonus_form(request):
     if not is_hr(request.user): return HttpResponseForbidden("Akses hanya untuk HR Admin.")
+    status = request.POST.get("status", "") or request.GET.get("status", "")
+    category = request.POST.get("category", "") or request.GET.get("category", "")
     form = BonusForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        form.save(); messages.success(request, "Rekod bonus/insentif dihantar."); return redirect("bonus_list")
+        form.save(); messages.success(request, "Rekod bonus/insentif dihantar.")
+        if _is_htmx(request):
+            return _close_modal_response(request, _bonus_table_response(request), "#bonusTableWrap")
+        return redirect("bonus_list")
+    if _is_htmx(request):
+        return render(request, "core/partials/bonus_form.html", {"form": form, "title": "Tambah Bonus / Insentif", "status": status, "category": category})
     return render(request, "core/bonus_form.html", {"form": form, "title": "Tambah Bonus / Insentif"})
 
 @login_required

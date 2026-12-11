@@ -8,7 +8,7 @@
 {% block content %}
 <div class="page-head">
     <div><h1>Claim</h1><p class="muted">Jumlah dipaparkan: RM <span id="claimTotal">{{ total|floatformat:2 }}</span></p></div>
-    <a class="btn btn-primary" href="{% url 'claim_add' %}">+ Hantar Claim</a>
+    <a class="btn btn-primary" href="{% url 'claim_add' %}" hx-get="{% url 'claim_add' %}{% if status %}?status={{ status }}{% endif %}" hx-target="#modalContent" hx-swap="innerHTML">+ Hantar Claim</a>
 </div>
 <div class="card">
     <div class="tabs">

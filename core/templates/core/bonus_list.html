@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% block title %}Bonus & Insentif - HRMS{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Bonus & Insentif</h1><p class="muted">Jumlah dipaparkan: RM <span id="bonusTotal">{{ total|floatformat:2 }}</span></p></div><a class="btn btn-primary" href="{% url 'bonus_add' %}">+ Tambah</a></div>
+<div class="page-head"><div><h1>Bonus & Insentif</h1><p class="muted">Jumlah dipaparkan: RM <span id="bonusTotal">{{ total|floatformat:2 }}</span></p></div><a class="btn btn-primary" href="{% url 'bonus_add' %}" hx-get="{% url 'bonus_add' %}{% if status or category %}?{% if status %}status={{ status }}{% endif %}{% if status and category %}&{% endif %}{% if category %}category={{ category }}{% endif %}{% endif %}" hx-target="#modalContent" hx-swap="innerHTML">+ Tambah</a></div>
 <div class="card">
     <div class="tabs">
         <a href="{% url 'bonus_list' %}" hx-get="{% url 'bonus_list' %}" hx-target="#bonusTableWrap" hx-swap="innerHTML" hx-push-url="true" class="{% if not status and not category %}active{% endif %}">Semua</a>

@@ -109,8 +109,30 @@
 })();
 </script>
 {% else %}{% block auth_content %}{% endblock %}{% endif %}
-<!-- HTMX 2.0.4 dipasang secara lokal. Kemas kini separa tanpa muat semula halaman penuh. -->
+<!-- Modal HTMX dikongsi. Kandungan diisi dari partial borang. -->
+<div class="modal fade" id="hrmsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+</div>
 <script src="{% asset 'htmx/htmx.min.js' %}"></script>
+<script>
+// Buka modal selepas HTMX masukkan borang, tutup modal bila pelayan hantar trigger.
+document.addEventListener('htmx:afterSwap', function (e) {
+    if (e.detail.target && e.detail.target.id === 'modalContent') {
+        var modalEl = document.getElementById('hrmsModal');
+        var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        if (!modalEl.classList.contains('show')) { modal.show(); }
+    }
+});
+document.addEventListener('htmx:afterRequest', function (e) { if (!e.detail.successful) return; var t = e.detail.xhr && e.detail.xhr.getResponseHeader('HX-Trigger'); if (t && t.indexOf('closeModal') !== -1) { var el = document.getElementById('hrmsModal'); var m = el && bootstrap.Modal.getInstance(el); if (m) m.hide(); } });
+document.addEventListener('closeModal', function () {
+    var modalEl = document.getElementById('hrmsModal');
+    if (!modalEl) return;
+    var modal = bootstrap.Modal.getInstance(modalEl);
+    if (modal) { modal.hide(); }
+});
+</script>
 <script src="{% asset 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
 {% block extra_scripts %}{% endblock %}
 </body>

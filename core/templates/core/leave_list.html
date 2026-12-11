@@ -8,7 +8,7 @@
 {% block content %}
 <div class="page-head">
     <div><h1>Permohonan Cuti</h1><p class="muted">Urus cuti pekerja</p></div>
-    <a class="btn btn-primary" href="{% url 'leave_add' %}">+ Mohon Cuti</a>
+    <a class="btn btn-primary" href="{% url 'leave_add' %}" hx-get="{% url 'leave_add' %}{% if status %}?status={{ status }}{% endif %}" hx-target="#modalContent" hx-swap="innerHTML">+ Mohon Cuti</a>
 </div>
 <div class="card">
     <div class="tabs">
