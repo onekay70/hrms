@@ -187,8 +187,36 @@ a { text-decoration: none; }
     --bs-btn-active-color: var(--hr-accent-strong);
     --bs-btn-active-border-color: var(--hr-accent-border);
 }
+.btn-outline-secondary {
+    --bs-btn-color: #475569;
+    --bs-btn-border-color: var(--hr-border);
+    --bs-btn-hover-bg: var(--hr-sidebar-hover);
+    --bs-btn-hover-color: var(--hr-text);
+    --bs-btn-hover-border-color: var(--hr-border);
+    --bs-btn-active-bg: var(--hr-sidebar-hover);
+    --bs-btn-active-color: var(--hr-text);
+    --bs-btn-active-border-color: var(--hr-border);
+}
+[data-bs-theme="dark"] .btn-outline-secondary { --bs-btn-color: #cbd5e1; }
+[data-bs-theme="dark"] .btn-outline-danger {
+    --bs-btn-color: #f87171;
+    --bs-btn-border-color: rgba(248, 113, 113, .5);
+    --bs-btn-hover-bg: rgba(248, 113, 113, .16);
+    --bs-btn-hover-color: #fecaca;
+    --bs-btn-hover-border-color: rgba(248, 113, 113, .5);
+    --bs-btn-active-bg: rgba(248, 113, 113, .16);
+    --bs-btn-active-color: #fecaca;
+    --bs-btn-active-border-color: rgba(248, 113, 113, .5);
+}
+/* Warna teks isyarat perlu versi lebih cerah dalam mod gelap. */
+[data-bs-theme="dark"] .text-danger { color: #f87171 !important; }
+[data-bs-theme="dark"] .text-success { color: #4ade80 !important; }
+[data-bs-theme="dark"] .text-secondary { color: #94a3b8 !important; }
 .alert { border-radius: var(--hr-radius-sm); border: 1px solid var(--hr-border); }
 .modal-content { background: var(--hr-surface); border: 1px solid var(--hr-border); border-radius: var(--hr-radius); }
+
+/* Badge tanpa kelas status (contoh: jenis tindakan audit). */
+.badge { background: var(--hr-surface-soft); color: var(--hr-text); border: 1px solid var(--hr-border); font-weight: 500; }
 
 /* Warna status untuk .badge.<status> — bukan kelas Bootstrap. */
 .badge.active, .badge.approved, .badge.completed, .badge.paid { background: #dcfce7; color: #166534; }
@@ -210,6 +238,8 @@ a { text-decoration: none; }
 .link-btn:hover { color: var(--hr-accent-strong); text-decoration: underline; }
 .link-btn.danger { color: #dc3545; }
 .link-btn.success { color: #198754; }
+[data-bs-theme="dark"] .link-btn.danger { color: #f87171; }
+[data-bs-theme="dark"] .link-btn.success { color: #4ade80; }
 .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .actions form { margin: 0; }
 
@@ -258,6 +288,8 @@ a { text-decoration: none; }
     border-color: var(--hr-border);
     color: var(--hr-accent);
 }
+.dt-container .dt-paging .page-item.disabled .page-link { color: #475569; border-color: var(--hr-border); }
+[data-bs-theme="dark"] .dt-container .dt-paging .page-item.disabled .page-link { color: #cbd5e1; }
 .dt-container .dt-paging .active > .page-link {
     background: var(--hr-primary);
     border-color: var(--hr-primary);
