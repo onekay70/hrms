@@ -257,6 +257,8 @@ a { text-decoration: none; }
 .login-card { width: 380px; max-width: 100%; padding: 32px; margin-bottom: 0; }
 .login-card h1 { margin-bottom: 4px; font-size: 1.4rem; font-weight: 650; }
 .login-card label { display: block; margin: 14px 0 5px; font-size: 14px; font-weight: 500; }
+/* Bootstrap tukar latar medan semasa fokus; kekalkan latar kad supaya tema konsisten. */
+.login-card input:focus { background-color: var(--hr-surface); }
 
 .bar { background: var(--hr-border); border-radius: 6px; height: 10px; overflow: hidden; }
 .bar > span { display: block; background: var(--hr-primary); height: 100%; }
