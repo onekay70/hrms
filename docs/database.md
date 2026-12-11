@@ -12,7 +12,11 @@ psql -U postgres -d hrms -v ON_ERROR_STOP=1 -f scripts/db/setup.sql \
      -v app_password="$(grep '^DJANGO_DB_PASSWORD=' .env | cut -d= -f2-)"
 ```
 
-Skrip mesti dijalankan dengan `-d hrms`. Ia panggil `REASSIGN OWNED BY postgres TO hrms_app`, jadi jadual yang dicipta superuser bertukar milik kepada `hrms_app`.
+Skrip mesti dijalankan dengan `-d hrms`. Ia cipta peranan `hrms_app` dengan hak `LOGIN` dan `CREATEDB`, tetapkan kata laluannya dari `app_password`, dan cipta skema `hrms`. Peranan itu juga jadi pemilik pangkalan data `hrms` dan pemilik skema `hrms`.
+
+Jika jadual atau jujukan dalam skema `hrms` milik peranan lain, skrip tukar milik setiap satunya kepada `hrms_app`. Skrip tidak panggil `REASSIGN OWNED BY postgres` kerana `postgres` miliki objek sistem. Hanya objek dalam skema `hrms` yang ditukar.
+
+Jika `CREATE DATABASE` gagal kerana tiada pangkalan data `hrms`, cipta dulu dengan `createdb`, kemudian jalankan semula skrip.
 
 2. Semak sambungan:
 
