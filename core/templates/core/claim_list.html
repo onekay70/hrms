@@ -1,5 +1,10 @@
 {% extends "core/base.html" %}
+{% load assets %}
 {% block title %}Claim - HRMS{% endblock %}
+{% block extra_head %}
+<!-- DataTables 2.3.8 Bootstrap 5 dipasang secara lokal. Carian, susunan dan halaman dikendalikan dalam pelayar. -->
+<link rel="stylesheet" href="{% asset 'datatables/css/dataTables.bootstrap5.min.css' %}">
+{% endblock %}
 {% block content %}
 <div class="page-head">
     <div><h1>Claim</h1><p class="muted">Jumlah dipaparkan: RM {{ total|floatformat:2 }}</p></div>
@@ -13,15 +18,16 @@
         <a href="?status=rejected" class="{% if status == 'rejected' %}active{% endif %}">Ditolak</a>
         <a href="?status=paid" class="{% if status == 'paid' %}active{% endif %}">Dibayar</a>
     </div>
-    <table class="table table-hover align-middle">
-        <thead><tr><th>Pekerja</th><th>Jenis</th><th>Tarikh</th><th>Jumlah</th><th>Resit</th><th>Status</th><th>Tindakan</th></tr></thead>
+    <div class="table-responsive">
+    <table id="claimTable" class="table table-hover align-middle mb-0 datatable" data-order="[2, 'desc']">
+        <thead><tr><th>Pekerja</th><th>Jenis</th><th>Tarikh</th><th>Jumlah</th><th data-orderable="false">Resit</th><th>Status</th><th data-orderable="false">Tindakan</th></tr></thead>
         <tbody>
         {% for c in claims %}
             <tr>
                 <td>{{ c.employee.full_name }}<br><small>{{ c.description|truncatechars:40 }}</small></td>
                 <td>{{ c.claim_type.name }}</td>
-                <td>{{ c.claim_date }}</td>
-                <td>RM {{ c.amount|floatformat:2 }}</td>
+                <td data-order="{{ c.claim_date|date:'Y-m-d' }}">{{ c.claim_date }}</td>
+                <td data-order="{{ c.amount|floatformat:2 }}">RM {{ c.amount|floatformat:2 }}</td>
                 <td>{% if c.receipt %}<a href="{{ c.receipt.url }}" target="_blank">Lihat</a>{% else %}-{% endif %}</td>
                 <td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td>
                 <td class="actions">
@@ -36,5 +42,20 @@
         {% empty %}<tr><td colspan="7">Tiada claim.</td></tr>{% endfor %}
         </tbody>
     </table>
+    </div>
 </div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% asset 'datatables/js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% asset 'datatables/js/dataTables.min.js' %}"></script>
+<script src="{% asset 'datatables/js/dataTables.bootstrap5.min.js' %}"></script>
+<script>
+new DataTable('#claimTable', {
+    language: {url: '{% asset 'datatables/js/ms.json' %}'},
+    pageLength: 25,
+    lengthMenu: [10, 25, 50, 100, -1],
+    layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'},
+    columns: [null, null, {type: 'date'}, {type: 'num'}, null, null, null]
+});
+</script>
 {% endblock %}

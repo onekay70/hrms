@@ -64,7 +64,8 @@ new DataTable('#payrollTable', {
     language: {url: '{% asset 'datatables/js/ms.json' %}'},
     pageLength: 25,
     lengthMenu: [10, 25, 50, 100, -1],
-    layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'}
+    layout: {topStart: 'search', topEnd: 'pageLength', bottomStart: 'info', bottomEnd: 'paging'},
+    columns: [null, {type: 'num'}, {type: 'num'}, {type: 'num'}, {type: 'num'}, {type: 'num'}, null, null]
 });
 </script>
 {% endblock %}

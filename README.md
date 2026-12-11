@@ -9,7 +9,7 @@ Sistem pengurusan sumber manusia (HRMS) berasaskan Django. Antara muka dalam Bah
 - `reportlab` (PDF slip gaji)
 - `openpyxl` (import pukal)
 - Bootstrap 5.3.9 (UI) — dipasang secara lokal, tiada CDN. Lihat bahagian UI di bawah.
-- DataTables 2.3.8 + jQuery 3.7.1 (jadual pekerja dan payroll) — dipasang secara lokal, tiada CDN. Lihat bahagian UI di bawah.
+- DataTables 2.3.8 + jQuery 3.7.1 (jadual pekerja, payroll, kelulusan cuti dan claim) — dipasang secara lokal, tiada CDN. Lihat bahagian UI di bawah.
 
 Pasang:
 
@@ -61,9 +61,9 @@ Antara muka guna Bootstrap 5.3.9 yang dipasang secara lokal dalam projek. Aplika
 
 Untuk naik taraf Bootstrap: muat turun fail versi baru, ganti kedua-dua fail dalam `core/static/bootstrap/`, kemas kini `LICENSE`, dan semak semula halaman utama dalam pelayar. Jangan tukar kepada CDN tanpa sebab jelas.
 
-### DataTables (jadual pekerja dan payroll)
+### DataTables (jadual pekerja, payroll, kelulusan cuti dan claim)
 
-Jadual pekerja (`#employeeTable`) dan payroll (`#payrollTable`) guna DataTables 2.3.8 dengan integrasi Bootstrap 5, dipasang secara lokal supaya aplikasi tidak bergantung pada CDN. DataTables menambah carian, susunan ikut lajur, pilihan bilangan rekod per halaman dan pembahagian halaman.
+Jadual pekerja (`#employeeTable`), payroll (`#payrollTable`), kelulusan cuti (`#leaveTable`) dan claim (`#claimTable`) guna DataTables 2.3.8 dengan integrasi Bootstrap 5, dipasang secara lokal supaya aplikasi tidak bergantung pada CDN. DataTables menambah carian, susunan ikut lajur, pilihan bilangan rekod per halaman dan pembahagian halaman.
 
 | Fail | Guna |
 | --- | --- |
@@ -74,9 +74,11 @@ Jadual pekerja (`#employeeTable`) dan payroll (`#payrollTable`) guna DataTables 
 | `core/static/datatables/js/ms.json` | Teks Bahasa Melayu untuk carian, halaman dan maklumat rekod |
 | `core/static/datatables/LICENSE.txt`, `LICENSE-jQuery.txt` | Lesen MIT DataTables dan jQuery |
 
-Fail DataTables hanya dimuat pada halaman pekerja dan payroll melalui blok `extra_head` dan `extra_scripts` dalam `base.html`. Halaman lain tidak memuat fail ini. Carian dan susunan dikendalikan dalam pelayar; `employee_list` di pelayan tidak lagi menerima carian `?q=` dan menghantar semua pekerja yang boleh dilihat pengguna. Jadual yang dibina di pelayan atau diubah (seperti jadual yang ada borang dan butang padam) tetap berfungsi kerana DataTables membaca baris yang sudah ada dalam HTML. Lajur wang payroll guna nilai `data-order` numerik supaya susunan ikut nilai sebenar dan bukan teks (contoh: RM 900 sebelum RM 1,000 dan RM 10,000).
+Fail DataTables hanya dimuat pada halaman pekerja, payroll, kelulusan cuti dan claim melalui blok `extra_head` dan `extra_scripts` dalam `base.html`. Halaman lain tidak memuat fail ini. Carian dan susunan dikendalikan dalam pelayar; `employee_list` di pelayan tidak lagi menerima carian `?q=` dan menghantar semua pekerja yang boleh dilihat pengguna. Jadual yang dibina di pelayan atau diubah (seperti jadual yang ada borang kelulusan, butang padam dan pautan resit) tetap berfungsi kerana DataTables membaca baris yang sudah ada dalam HTML. Lajur wang payroll dan claim guna nilai `data-order` numerik supaya susunan ikut nilai sebenar dan bukan teks (contoh: RM 900 sebelum RM 1,000 dan RM 10,000). Lajur tarikh cuti dan claim guna nilai `data-order` ISO (`YYYY-MM-DD`) supaya susunan ikut tarikh sebenar.
 
-Untuk naik taraf DataTables: muat turun fail versi baru, ganti fail dalam `core/static/datatables/`, kemas kini lesen, dan semak semula halaman pekerja dan payroll dalam pelayar.
+Tab status cuti dan claim (`?status=`) kekal di halaman; DataTables hanya kendalikan carian dan susunan dalam senarai yang sudah ditapis itu.
+
+Untuk naik taraf DataTables: muat turun fail versi baru, ganti fail dalam `core/static/datatables/`, kemas kini lesen, dan semak semula halaman pekerja, payroll, kelulusan cuti dan claim dalam pelayar.
 
 ## Peranan
 
