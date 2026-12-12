@@ -1,7 +1,7 @@
 """Ujian had cubaan pada borang kata laluan baharu.
 
-Setiap POST ke borang tetapkan kata laluan baharu dikira. Selepas had
-dicapai, permintaan seterusnya disekat dengan 429.
+Rekod cubaan hanya dibuat apabila borang sah (kata laluan diterima).
+Had dikira bagi setiap IP dalam tempoh tetap.
 """
 
 import re
@@ -16,6 +16,8 @@ from django.utils import timezone
 from .login_throttle import HAD_RESET, TETAPAN_MINIT
 from .models import PasswordResetConfirmAttempt
 
+PASSWORD_BAHARU = "KataLaluanBaharu2026!"
+
 
 class PasswordResetConfirmThrottleTests(TestCase):
     def setUp(self):
@@ -25,86 +27,85 @@ class PasswordResetConfirmThrottleTests(TestCase):
             email="sahkan@contoh.my",
         )
 
-    def _siapkan_pautan(self):
+    def _minta_dan_buka(self):
         """Minta pautan set semula dan buka borang. Pulangkan URL borang."""
         self.client.post(reverse("password_reset"), {"email": "sahkan@contoh.my"})
-        self.assertEqual(len(mail.outbox), 1)
-        path = re.search(r"/set-semula/\S+", mail.outbox[0].body).group(0)
+        path = re.search(r"/set-semula/\S+", mail.outbox[-1].body).group(0)
         halaman = self.client.get(path, follow=True)
         self.assertEqual(halaman.status_code, 200)
         return halaman.request["PATH_INFO"]
 
-    def test_sekat_selepas_had_cubaan(self):
-        borang_url = self._siapkan_pautan()
-        for _ in range(HAD_RESET):
-            response = self.client.post(
-                borang_url, {"new_password1": "x", "new_password2": "y"}
-            )
-            self.assertEqual(response.status_code, 200)
+    def test_rekod_hanya_borang_sah(self):
+        url = self._minta_dan_buka()
+        sebelum = PasswordResetConfirmAttempt.objects.count()
+        # Borang tidak sah: kata laluan tidak sepadan, tidak direkod.
+        self.client.post(url, {"new_password1": "x", "new_password2": "y"})
+        self.assertEqual(PasswordResetConfirmAttempt.objects.count(), sebelum)
+        # Borang sah: direkod.
         response = self.client.post(
-            borang_url, {"new_password1": "x", "new_password2": "y"}
+            url, {"new_password1": PASSWORD_BAHARU, "new_password2": PASSWORD_BAHARU}
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(PasswordResetConfirmAttempt.objects.count(), sebelum + 1)
+
+    def test_sekat_selepas_had_cubaan(self):
+        for _ in range(HAD_RESET):
+            PasswordResetConfirmAttempt.objects.create(ip="127.0.0.1")
+        url = self._minta_dan_buka()
+        response = self.client.post(
+            url, {"new_password1": PASSWORD_BAHARU, "new_password2": PASSWORD_BAHARU}
         )
         self.assertEqual(response.status_code, 429)
         self.assertContains(response, "Terlalu banyak cubaan", status_code=429)
 
     def test_ip_lain_tidak_terkesan(self):
-        borang_url = self._siapkan_pautan()
         for _ in range(HAD_RESET):
-            self.client.post(
-                borang_url,
-                {"new_password1": "x", "new_password2": "y"},
-                REMOTE_ADDR="127.0.0.1",
-            )
+            PasswordResetConfirmAttempt.objects.create(ip="127.0.0.1")
+        url = self._minta_dan_buka()
         response = self.client.post(
-            borang_url,
-            {"new_password1": "x", "new_password2": "y"},
+            url,
+            {"new_password1": PASSWORD_BAHARU, "new_password2": PASSWORD_BAHARU},
             REMOTE_ADDR="10.0.0.9",
         )
-        self.assertEqual(response.status_code, 200)
+        self.assertNotEqual(response.status_code, 429)
 
     def test_cubaan_lama_tidak_menyekat(self):
-        borang_url = self._siapkan_pautan()
         for _ in range(HAD_RESET):
-            self.client.post(borang_url, {"new_password1": "x", "new_password2": "y"})
-        PasswordResetConfirmAttempt.objects.update(
-            created_at=timezone.now() - timedelta(minutes=TETAPAN_MINIT + 1)
-        )
+            r = PasswordResetConfirmAttempt.objects.create(ip="127.0.0.1")
+            PasswordResetConfirmAttempt.objects.filter(pk=r.pk).update(
+                created_at=timezone.now() - timedelta(minutes=TETAPAN_MINIT + 1)
+            )
+        url = self._minta_dan_buka()
         response = self.client.post(
-            borang_url, {"new_password1": "x", "new_password2": "y"}
+            url, {"new_password1": PASSWORD_BAHARU, "new_password2": PASSWORD_BAHARU}
         )
-        self.assertEqual(response.status_code, 200)
+        self.assertNotEqual(response.status_code, 429)
 
     def test_header_proksi_diabaikan_secara_lalai(self):
-        borang_url = self._siapkan_pautan()
-        for i in range(HAD_RESET):
-            self.client.post(
-                borang_url,
-                {"new_password1": "x", "new_password2": "y"},
-                HTTP_X_FORWARDED_FOR=f"203.0.113.{i}",
-            )
+        for _ in range(HAD_RESET):
+            PasswordResetConfirmAttempt.objects.create(ip="127.0.0.1")
+        url = self._minta_dan_buka()
         response = self.client.post(
-            borang_url, {"new_password1": "x", "new_password2": "y"}
+            url,
+            {"new_password1": PASSWORD_BAHARU, "new_password2": PASSWORD_BAHARU},
+            HTTP_X_FORWARDED_FOR="203.0.113.1",
         )
         self.assertEqual(response.status_code, 429)
 
     @override_settings(TRUST_X_FORWARDED_FOR=True)
     def test_ip_proksi_dipakai_bila_dipercayai(self):
-        borang_url = self._siapkan_pautan()
         for _ in range(HAD_RESET):
-            self.client.post(
-                borang_url,
-                {"new_password1": "x", "new_password2": "y"},
-                HTTP_X_FORWARDED_FOR="203.0.113.7",
-            )
+            PasswordResetConfirmAttempt.objects.create(ip="203.0.113.7")
+        url = self._minta_dan_buka()
         sesak = self.client.post(
-            borang_url,
-            {"new_password1": "x", "new_password2": "y"},
+            url,
+            {"new_password1": PASSWORD_BAHARU, "new_password2": PASSWORD_BAHARU},
             HTTP_X_FORWARDED_FOR="203.0.113.7",
         )
         bebas = self.client.post(
-            borang_url,
-            {"new_password1": "x", "new_password2": "y"},
+            url,
+            {"new_password1": PASSWORD_BAHARU, "new_password2": PASSWORD_BAHARU},
             HTTP_X_FORWARDED_FOR="198.51.100.4",
         )
         self.assertEqual(sesak.status_code, 429)
-        self.assertEqual(bebas.status_code, 200)
+        self.assertNotEqual(bebas.status_code, 429)

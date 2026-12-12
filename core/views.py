@@ -99,8 +99,11 @@ class HrmsPasswordResetConfirmView(PasswordResetConfirmView):
             return self.render_to_response(
                 self.get_context_data(form=form, sekat_minit=minit), status=429
             )
-        rekod_confirm(request)
         return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        rekod_confirm(self.request)
+        return super().form_valid(form)
 
 
 @login_required
