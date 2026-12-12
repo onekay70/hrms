@@ -236,7 +236,7 @@ scripts/launchd/install.sh run      # jalankan sekarang untuk ujian
 scripts/launchd/install.sh remove   # buang job
 ```
 
-Pemasang menulis `~/Library/LaunchAgents/com.samara.hrms.cleanup-throttle.plist` dan memuatnya dengan `launchctl`. Job berjalan semasa anda log masuk. Jika mesin tidur pada 03:00, job berjalan bila mesin bangun. Log: `logs/cleanup_throttle.log` dan `logs/cleanup_throttle.launchd.log`.
+Pemasang menulis `~/Library/LaunchAgents/com.samara.hrms.cleanup-throttle.plist` dan memuatnya dengan `launchctl`. Job berjalan semasa anda log masuk. Jika mesin tidur pada 03:00, job berjalan bila mesin bangun. Skrip sendiri menulis ke `logs/cleanup_throttle.log`, jadi tiada fail log kedua.
 
 ### Semakan sebelum naik taraf
 
