@@ -308,3 +308,185 @@ python manage.py check --deploy
 ```
 
 Dengan `DJANGO_DEBUG=0` dan `DJANGO_SECRET_KEY` yang sah, semakan ini mesti pulang 0 isu.
+
+## Senarai semak go-live
+
+Ikut urutan ini di pelayan Linux. Contoh guna `/srv/hrms` dan pengguna `hrms`. Tukar mengikut pelayan anda.
+
+### 1. Pengguna dan folder
+
+```bash
+sudo useradd --system --create-home --shell /usr/sbin/nologin hrms
+sudo mkdir -p /srv/hrms && sudo chown -R hrms:hrms /srv/hrms
+# Salin projek ke /srv/hrms, contoh dengan git.
+```
+
+Semak: `ls -ld /srv/hrms` milik `hrms`.
+
+### 2. Venv dan kebergantungan
+
+```bash
+cd /srv/hrms
+sudo -u hrms python3 -m venv venv
+sudo -u hrms venv/bin/pip install -r requirements.txt
+```
+
+Semak: `venv/bin/gunicorn --version` pulang versi 25.1 atau lebih baru.
+
+### 3. Pangkalan data PostgreSQL
+
+```bash
+sudo -u postgres psql -d hrms -v ON_ERROR_STOP=1 -f scripts/db/setup.sql \
+     -v app_password="<kata laluan peranan>"
+```
+
+Butiran penuh ada di [`docs/database.md`](docs/database.md).
+
+Semak: `psql` sebagai `hrms_app` boleh `select current_schema()`.
+
+### 4. Fail `.env` produksi
+
+```bash
+sudo -u hrms cp .env.example .env
+sudo -u hrms nano .env
+sudo chown root:hrms .env && sudo chmod 640 .env
+```
+
+Isi nilai ini:
+
+```bash
+DJANGO_DEBUG=0
+DJANGO_SECRET_KEY=<rawak sekurang-kurangnya 50 aksara>
+DJANGO_ALLOWED_HOSTS=hrms.domain-anda.com
+DJANGO_CSRF_TRUSTED_ORIGINS=https://hrms.domain-anda.com
+DJANGO_TRUST_X_FORWARDED_FOR=1        # hanya jika pelayan di belakang nginx
+DJANGO_DB_NAME=hrms
+DJANGO_DB_USER=hrms_app
+DJANGO_DB_PASSWORD=<kata laluan peranan>
+DJANGO_DB_HOST=127.0.0.1
+DJANGO_DB_PORT=5432
+DJANGO_DB_SCHEMA=hrms
+DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+DJANGO_EMAIL_HOST=smtp.gmail.com
+DJANGO_EMAIL_PORT=587
+DJANGO_EMAIL_USER=<akaun SMTP>
+DJANGO_EMAIL_PASSWORD=<kata laluan aplikasi>
+DJANGO_EMAIL_USE_TLS=1
+DJANGO_DEFAULT_FROM_EMAIL=HRMS <alamat-penghantar@domain-anda.com>
+DJANGO_NOTIFICATIONS_EMAIL=1
+```
+
+Ikut peraturan systemd: satu nilai setiap baris, tiada komen di hujung baris, tiada `$VAR`.
+
+Semak tanpa tunjuk kata laluan:
+
+```bash
+cd /srv/hrms && sudo -u hrms env DJANGO_SETTINGS_MODULE=hrms.settings venv/bin/python -c "import django; django.setup(); from django.conf import settings; print(settings.DEBUG, settings.EMAIL_HOST, bool(settings.EMAIL_HOST_PASSWORD))"
+```
+
+Ia mesti cetak `False` di depan. Jika SMTP tidak lengkap, arahan ini gagal dengan mesej jelas.
+
+### 5. Migrate
+
+```bash
+cd /srv/hrms
+sudo -u hrms venv/bin/python manage.py migrate --noinput
+```
+
+Semak: `showmigrations` tiada baris `[ ]`.
+
+### 6. Fail statik dan media
+
+```bash
+sudo -u hrms venv/bin/python manage.py collectstatic --noinput
+sudo -u hrms mkdir -p media logs
+```
+
+Semak: `staticfiles/bootstrap/css/bootstrap.min.css` wujud.
+
+### 7. Servis systemd
+
+```bash
+sudo cp scripts/systemd/hrms.service /etc/systemd/system/hrms.service
+sudo nano /etc/systemd/system/hrms.service   # sahkan laluan dan User
+sudo systemctl daemon-reload
+sudo systemctl enable --now hrms
+systemctl status hrms --no-pager
+sudo -u hrms venv/bin/python manage.py check --deploy
+```
+
+Semak gunicorn menjawab:
+
+```bash
+curl --unix-socket /run/hrms/gunicorn.sock -o /dev/null -w "%{http_code}\n" http://localhost/admin/login/
+```
+
+Kod `200` bermaksud lulus. Jika bukan, baca `journalctl -u hrms -n 50 --no-pager`.
+
+### 8. Nginx dan HTTPS
+
+Pasang blok nginx di bahagian [Pelayan aplikasi](#pelayan-aplikasi-gunicorn--systemd) di atas, kemudian:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Semak dari luar: `curl -I https://hrms.domain-anda.com/login/` pulang `200` atau `302`.
+
+### 9. Cron sandaran pg_dump
+
+```bash
+sudo mkdir -p /var/backups/hrms && sudo chown hrms:hrms /var/backups/hrms
+sudo crontab -u hrms -e
+```
+
+Tambah dua baris ini. `\%` perlu kerana cron mentafsir `%` sebagai baris baru:
+
+```cron
+# Sandaran harian pukul 02:00
+0 2 * * * cd /srv/hrms && set -a && . ./.env && set +a && PGPASSWORD="$DJANGO_DB_PASSWORD" pg_dump -h "$DJANGO_DB_HOST" -U "$DJANGO_DB_USER" -Fc "$DJANGO_DB_NAME" > /var/backups/hrms/hrms-$(date +\%F).dump 2>> /srv/hrms/logs/backup.log
+```
+
+Semak selepas satu malam, atau jalankan baris itu sekali secara manual: fail `.dump` muncul dalam `/var/backups/hrms/`.
+
+Uji pulih pada pangkalan data sementara:
+
+```bash
+cd /srv/hrms && sudo -u hrms ./scripts/db/test-backup-restore.sh
+```
+
+Salinan sandaran mesti disimpan juga di mesin lain. Fail sandaran mengandungi data peribadi pekerja.
+
+### 10. Cron cleanup_throttle
+
+```bash
+sudo crontab -u hrms -e
+```
+
+Tambah:
+
+```cron
+# Bersih rekod cubaan lama pukul 03:00
+0 3 * * * /srv/hrms/scripts/cleanup_throttle.sh
+```
+
+Semak:
+
+```bash
+sudo crontab -u hrms -l
+tail -3 /srv/hrms/logs/cleanup_throttle.log
+```
+
+Skrip ini tulis sendiri ke `logs/cleanup_throttle.log`. Jangan timpa crontab sedia ada; tambah baris sahaja.
+
+Jika pelayan ialah macOS, guna `scripts/launchd/install.sh` dan bukan cron.
+
+### 11. Ujian hujung ke hujung
+
+1. Buka `https://hrms.domain-anda.com/login/`. Log masuk sebagai staf HR.
+2. Buat satu permohonan cuti sebagai pekerja. Luluskan sebagai manager.
+3. Hantar satu slip gaji ke e-mel pekerja. Sahkan e-mel sampai.
+4. Cuba `/lupa-kata-laluan/` dengan akaun sebenar. Sahkan pautan sampai dan boleh tukar kata laluan.
+5. Masukkan kata laluan salah 6 kali. Sahkan mesej sekat muncul.
+
+Selepas semua langkah lulus, sistem sedia untuk LIVE.
