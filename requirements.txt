@@ -3,4 +3,7 @@ django-unfold>=0.112.0
 reportlab>=4.0
 openpyxl>=3.1
 psycopg[binary]>=3.2
+# 25.1 ialah versi pertama yang menyokong --control-socket, yang unit
+# systemd gunakan supaya gunicorn tidak tulis ke folder home.
+gunicorn>=25.1
 playwright>=1.66.0

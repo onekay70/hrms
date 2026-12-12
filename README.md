@@ -238,6 +238,69 @@ scripts/launchd/install.sh remove   # buang job
 
 Pemasang menulis `~/Library/LaunchAgents/com.samara.hrms.cleanup-throttle.plist` dan memuatnya dengan `launchctl`. Job berjalan semasa anda log masuk. Jika mesin tidur pada 03:00, job berjalan bila mesin bangun. Skrip sendiri menulis ke `logs/cleanup_throttle.log`, jadi tiada fail log kedua.
 
+### Pelayan aplikasi (gunicorn + systemd)
+
+Jangan guna `runserver` di produksi. Guna gunicorn dengan unit systemd sedia ada.
+
+```bash
+# 1. Pasang kebergantungan dalam venv pelayan
+cd /srv/hrms
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+venv/bin/python manage.py migrate
+venv/bin/python manage.py collectstatic --noinput
+
+# 2. Sediakan unit. Sunting dahulu: laluan /srv/hrms dan User/Group.
+sudo cp scripts/systemd/hrms.service /etc/systemd/system/hrms.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now hrms
+
+# 3. Uji ia bermula
+systemctl status hrms
+journalctl -u hrms -n 30 --no-pager
+curl --unix-socket /run/hrms/gunicorn.sock -o /dev/null -w "%{http_code}\n" http://localhost/admin/login/
+```
+
+Kod `200` bermaksud gunicorn menjawab permintaan. Jika `502`, semak `journalctl -u hrms`.
+
+Unit itu guna 3 worker dan soket Unix `/run/hrms/gunicorn.sock`. Ia mula semula sendiri selepas 5 saat jika berhenti. `ExecReload` membolehkan `sudo systemctl reload hrms` selepas kod berubah.
+
+Unit tidak menulis apa-apa ke folder home. `ProtectHome=true` menyekat `/home`, dan gunicorn menulis soket kawalannya ke `/run/hrms/gunicorn.ctl` kerana unit tetapkan `XDG_RUNTIME_DIR=/run/hrms`. Folder runtime itu dicipta oleh systemd dan dipadam bila servis berhenti.
+
+`.env` dibaca oleh systemd melalui `EnvironmentFile=/srv/hrms/.env`, bukan oleh shell. Bezanya:
+
+- systemd tidak buang komen di hujung baris. Komen mesti pada baris sendiri (`# ...`).
+- systemd tidak kembangkan `$VAR`. Tulis nilai sebenar.
+- Tanda petikan di hujung nilai disimpan. Jangan petik nilai melainkan nilai itu perlu.
+- Baris `export NAMA=nilai` diabaikan.
+- Jika fail `.env` tiada, servis gagal bermula. Semak `journalctl -u hrms`.
+
+Kod tetapan pula guna `os.environ.setdefault`, jadi nilai dari systemd menang. Fail `.env` contoh dalam projek sudah ikut peraturan ini. Jaga kebenaran fail: systemd membacanya sebagai root, jadi `sudo chown root:hrms .env && sudo chmod 640 .env` mencukupi.
+
+Fail `.env` pelayan mesti ada `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, tetapan pangkalan data dan tetapan `DJANGO_EMAIL_*`. Tanpanya aplikasi berhenti dan systemd tunjuk ralat dalam `journalctl`.
+
+Nginx memerlukan blok minimum ini (ganti domain):
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name hrms.domain-anda.com;
+
+    location /static/ { alias /srv/hrms/staticfiles/; }
+    location /media/  { alias /srv/hrms/media/; }
+
+    location / {
+        proxy_pass http://unix:/run/hrms/gunicorn.sock;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        client_max_body_size 20m;
+    }
+}
+```
+
+Jika nginx menghantar `X-Forwarded-For` dan pelayan hanya boleh dicapai melalui nginx, tetapkan `DJANGO_TRUST_X_FORWARDED_FOR=1` supaya had log masuk dikira ikut IP pelanggan.
+
 ### Semakan sebelum naik taraf
 
 ```bash

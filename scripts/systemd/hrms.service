@@ -1,0 +1,52 @@
+# Unit systemd untuk HRMS (Linux).
+#
+# Pasang:
+#   sudo cp scripts/systemd/hrms.service /etc/systemd/system/hrms.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now hrms
+#
+# Ganti /srv/hrms dengan laluan projek sebenar dan User/Group dengan
+# pengguna pelayan. Fail .env mesti ada di dalam folder projek.
+#
+# Semak:
+#   systemctl status hrms
+#   journalctl -u hrms -f
+
+[Unit]
+Description=HRMS Django (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=hrms
+Group=hrms
+WorkingDirectory=/srv/hrms
+# systemd baca fail ini sendiri. Ia tidak jalankan shell, tidak buang
+# komen di hujung baris dan tidak kembangkan $VAR. Tulis setiap nilai
+# sebagai satu baris penuh. Jika fail tiada, servis gagal bermula.
+EnvironmentFile=/srv/hrms/.env
+Environment=PYTHONUNBUFFERED=1
+# Soket kawalan gunicorn mesti berada dalam folder runtime, bukan /home.
+Environment=XDG_RUNTIME_DIR=/run/hrms
+ExecStart=/srv/hrms/venv/bin/gunicorn \
+    --workers 3 \
+    --bind unix:/run/hrms/gunicorn.sock \
+    --control-socket /run/hrms/gunicorn.ctl \
+    --timeout 60 \
+    --access-logfile - \
+    --error-logfile - \
+    hrms.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+RuntimeDirectory=hrms
+RuntimeDirectoryMode=0755
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+# /home tidak diperlukan. Semua fail kerja berada di bawah /srv/hrms.
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/hrms/media /srv/hrms/staticfiles /srv/hrms/logs
+
+[Install]
+WantedBy=multi-user.target
