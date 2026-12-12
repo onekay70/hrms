@@ -16,6 +16,7 @@ TETAPAN_MINIT = 15  # Tempoh kiraan dan tempoh sekat.
 HAD_PENGGUNA = 5  # Cubaan gagal bagi satu nama pengguna dari satu IP.
 HAD_IP = 20  # Cubaan gagal dari satu IP, untuk semua nama pengguna.
 HAD_RESET = 5  # Permintaan set semula kata laluan dari satu IP.
+HAD_CONFIRM = 5  # Cubaan sah tetapkan kata laluan baharu dari satu IP.
 SIMPAN_HARI = 1  # Baris lama dipadam selepas tempoh ini.
 
 
@@ -73,7 +74,11 @@ def minit_sekatan(request):
 
 def rekod_gagal(request):
     """Simpan satu cubaan gagal dan buang baris lama."""
-    LoginFailure.objects.create(username=_nama_pengguna(request), ip=ip_peminta(request))
+    ip = ip_peminta(request)
+    if ip is None and _nama_pengguna(request) == "":
+        _buang_lama()
+        return
+    LoginFailure.objects.create(username=_nama_pengguna(request), ip=ip)
     _buang_lama()
 
 
@@ -98,7 +103,10 @@ def minit_sekatan_reset(request):
 
 def rekod_reset(request):
     """Simpan satu permintaan set semula dan buang baris lama."""
-    PasswordResetRequest.objects.create(ip=ip_peminta(request))
+    ip = ip_peminta(request)
+    if ip is None:
+        return
+    PasswordResetRequest.objects.create(ip=ip)
     _buang_lama()
 
 
@@ -108,7 +116,7 @@ def minit_sekatan_confirm(request):
     if not ip:
         return None
     baris = PasswordResetConfirmAttempt.objects.filter(ip=ip, created_at__gte=_sejak())
-    if baris.count() >= HAD_RESET:
+    if baris.count() >= HAD_CONFIRM:
         tertua = baris.order_by("created_at").values_list("created_at", flat=True).first()
         return _minit_tinggal(tertua)
     return None
@@ -116,5 +124,8 @@ def minit_sekatan_confirm(request):
 
 def rekod_confirm(request):
     """Simpan satu cubaan tetapkan kata laluan baharu dan buang baris lama."""
-    PasswordResetConfirmAttempt.objects.create(ip=ip_peminta(request))
+    ip = ip_peminta(request)
+    if ip is None:
+        return
+    PasswordResetConfirmAttempt.objects.create(ip=ip)
     _buang_lama()

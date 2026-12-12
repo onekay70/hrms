@@ -1,14 +1,17 @@
 """Ujian set semula kata laluan melalui e-mel."""
 
+import logging
 import re
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from governance.models import AuditLog
 from .login_throttle import HAD_RESET, TETAPAN_MINIT
 from .models import PasswordResetRequest
 
@@ -98,3 +101,23 @@ class PasswordResetThrottleTests(TestCase):
             created_at=timezone.now() - timedelta(minutes=TETAPAN_MINIT + 1)
         )
         self.assertEqual(self._minta().status_code, 302)
+
+    def test_ip_kosong_tidak_direkod_atau_disekat(self):
+        for _ in range(HAD_RESET):
+            response = self.client.post(
+                reverse("password_reset"),
+                {"email": "tiada@contoh.my"},
+                REMOTE_ADDR="",
+            )
+            self.assertEqual(response.status_code, 302)
+        self.assertEqual(PasswordResetRequest.objects.count(), 0)
+
+
+class PasswordResetAuditLogTests(TestCase):
+    def test_ralat_auditlog_dilog(self):
+        with patch.object(AuditLog.objects, "create", side_effect=RuntimeError("boom")) as m:
+            m.side_effect = RuntimeError("boom")
+            with self.assertLogs("core.views", level=logging.ERROR) as cm:
+                response = self.client.post(reverse("password_reset"), {"email": "tiada@contoh.my"})
+            self.assertEqual(response.status_code, 302)
+            self.assertTrue(any("AuditLog" in line for line in cm.output))

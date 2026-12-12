@@ -96,3 +96,19 @@ class LoginThrottleTests(TestCase):
         response = self._cuba("kata-laluan-salah")
         self.assertContains(response, "tidak betul")
         self.assertNotContains(response, "Terlalu banyak")
+
+    def test_ip_kosong_tidak_disekat_bersama(self):
+        # Tiada REMOTE_ADDR: pengguna berbeza tidak boleh gabungkan kiraan.
+        for i in range(HAD_PENGGUNA):
+            self.client.post(
+                reverse("login"),
+                {"username": f"tanpa-ip-{i}", "password": "salah"},
+                REMOTE_ADDR="",
+            )
+        # Pengguna sebenar tanpa IP masih boleh login.
+        response = self.client.post(
+            reverse("login"),
+            {"username": "pengguna-had", "password": PASSWORD},
+            REMOTE_ADDR="",
+        )
+        self.assertEqual(response.status_code, 302)

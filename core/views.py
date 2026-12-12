@@ -1,4 +1,5 @@
 import csv
+import logging
 from datetime import date, datetime
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -19,6 +20,8 @@ from .login_throttle import (
 from .payroll import calculate_payroll
 from ess.models import EmployeeProfile
 from governance.models import AuditLog, DepartmentManager
+
+logger = logging.getLogger(__name__)
 
 
 def has_admin_access(user):
@@ -84,7 +87,7 @@ class HrmsPasswordResetView(PasswordResetView):
                 ip_address=ip_peminta(self.request),
             )
         except Exception:
-            pass
+            logger.exception("Gagal simpan AuditLog untuk set semula kata laluan")
         return super().form_valid(form)
 
 

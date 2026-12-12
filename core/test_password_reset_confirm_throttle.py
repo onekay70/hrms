@@ -13,7 +13,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .login_throttle import HAD_RESET, TETAPAN_MINIT
+from .login_throttle import HAD_CONFIRM, TETAPAN_MINIT
 from .models import PasswordResetConfirmAttempt
 
 PASSWORD_BAHARU = "KataLaluanBaharu2026!"
@@ -49,7 +49,7 @@ class PasswordResetConfirmThrottleTests(TestCase):
         self.assertEqual(PasswordResetConfirmAttempt.objects.count(), sebelum + 1)
 
     def test_sekat_selepas_had_cubaan(self):
-        for _ in range(HAD_RESET):
+        for _ in range(HAD_CONFIRM):
             PasswordResetConfirmAttempt.objects.create(ip="127.0.0.1")
         url = self._minta_dan_buka()
         response = self.client.post(
@@ -59,7 +59,7 @@ class PasswordResetConfirmThrottleTests(TestCase):
         self.assertContains(response, "Terlalu banyak cubaan", status_code=429)
 
     def test_ip_lain_tidak_terkesan(self):
-        for _ in range(HAD_RESET):
+        for _ in range(HAD_CONFIRM):
             PasswordResetConfirmAttempt.objects.create(ip="127.0.0.1")
         url = self._minta_dan_buka()
         response = self.client.post(
@@ -70,7 +70,7 @@ class PasswordResetConfirmThrottleTests(TestCase):
         self.assertNotEqual(response.status_code, 429)
 
     def test_cubaan_lama_tidak_menyekat(self):
-        for _ in range(HAD_RESET):
+        for _ in range(HAD_CONFIRM):
             r = PasswordResetConfirmAttempt.objects.create(ip="127.0.0.1")
             PasswordResetConfirmAttempt.objects.filter(pk=r.pk).update(
                 created_at=timezone.now() - timedelta(minutes=TETAPAN_MINIT + 1)
@@ -82,7 +82,7 @@ class PasswordResetConfirmThrottleTests(TestCase):
         self.assertNotEqual(response.status_code, 429)
 
     def test_header_proksi_diabaikan_secara_lalai(self):
-        for _ in range(HAD_RESET):
+        for _ in range(HAD_CONFIRM):
             PasswordResetConfirmAttempt.objects.create(ip="127.0.0.1")
         url = self._minta_dan_buka()
         response = self.client.post(
@@ -94,7 +94,7 @@ class PasswordResetConfirmThrottleTests(TestCase):
 
     @override_settings(TRUST_X_FORWARDED_FOR=True)
     def test_ip_proksi_dipakai_bila_dipercayai(self):
-        for _ in range(HAD_RESET):
+        for _ in range(HAD_CONFIRM):
             PasswordResetConfirmAttempt.objects.create(ip="203.0.113.7")
         url = self._minta_dan_buka()
         sesak = self.client.post(
