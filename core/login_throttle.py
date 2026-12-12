@@ -59,6 +59,12 @@ def minit_sekatan(request):
     pengguna, ip = _nama_pengguna(request), ip_peminta(request)
     since = _sejak()
     gagal = LoginFailure.objects.filter(created_at__gte=since)
+    if ip is None and pengguna:
+        baris = gagal.filter(username__iexact=pengguna)
+        if baris.count() >= HAD_PENGGUNA:
+            tertua = baris.order_by("created_at").values_list("created_at", flat=True).first()
+            return _minit_tinggal(tertua)
+        return None
     for penapis, had in (
         ({"username__iexact": pengguna, "ip": ip}, HAD_PENGGUNA),
         ({"ip": ip}, HAD_IP),
