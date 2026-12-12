@@ -1,0 +1,6 @@
+# Contoh cron untuk HRMS. Ganti /path/ke/hrms_django dengan laluan sebenar di pelayan.
+# Pasang dengan: crontab scripts/cron/hrms.cron
+# (Jika sudah ada crontab, gabung baris ini secara manual, jangan timpa.)
+
+# Jalankan cleanup_throttle setiap hari pukul 03:00 waktu pelayan.
+0 3 * * * /path/ke/hrms_django/scripts/cleanup_throttle.sh

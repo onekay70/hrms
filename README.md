@@ -199,7 +199,33 @@ DJANGO_NOTIFICATIONS_EMAIL=1          # hantar e-mel untuk notifikasi
 
 Untuk ujian tanpa SMTP, set `DJANGO_EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` atau `...locmem.EmailBackend`.
 
+Di produksi (`DJANGO_DEBUG=0`), backend konsol ditolak dan SMTP mesti lengkap (`DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_USER`, `DJANGO_EMAIL_PASSWORD`, `DJANGO_DEFAULT_FROM_EMAIL` bukan `@localhost`). Aplikasi berhenti pada permulaan dengan mesej jelas jika tetapan ini tiada, supaya e-mel set semula tidak gagal secara senyap di pelayan sebenar. Semak tetapan semasa (tanpa tunjuk kata laluan) dengan arahan di bawah, kemudian hantar e-mel ujian sebenar ke akaun anda:
+
+```bash
+DJANGO_SETTINGS_MODULE=hrms.settings python -c "import django; django.setup(); from django.conf import settings; print(settings.EMAIL_BACKEND, settings.EMAIL_HOST, settings.EMAIL_PORT, settings.EMAIL_USE_TLS, bool(settings.EMAIL_HOST_USER), bool(settings.EMAIL_HOST_PASSWORD), settings.DEFAULT_FROM_EMAIL)"
+python manage.py shell -c "from django.core.mail import send_mail; print(send_mail('Ujian HRMS', 'E-mel ujian set semula kata laluan.', None, ['trugate.webapps@gmail.com']))"
+```
+
 Had cubaan juga dikenakan pada borang kata laluan baharu (`/set-semula/<uidb64>/<token>/`). Rekod lama dibersihkan dengan `python manage.py cleanup_throttle` (jalankan sekali sehari melalui cron).
+
+#### Cron harian cleanup_throttle
+
+Di pelayan sebenar (Linux), pasang cron sekali:
+
+```bash
+# 1. Semak laluan projek sebenar dalam fail contoh, kemudian pasang:
+#    scripts/cron/hrms.cron mengandungi baris untuk pukul 03:00 setiap hari.
+#    Ganti /path/ke/hrms_django dengan laluan projek sebenar.
+crontab scripts/cron/hrms.cron
+crontab -l   # sahkan baris wujud
+
+# 2. Uji skrip sekali (tulis log ke logs/cleanup_throttle.log):
+./scripts/cleanup_throttle.sh
+tail -20 logs/cleanup_throttle.log
+```
+
+Jika pelayan sudah ada crontab, jangan timpa. Gabung baris cron secara manual.
+Skrip guna `venv/bin/python` jika wujud, jika tidak `python3`. Output setiap jalanan ditambah ke `logs/cleanup_throttle.log`.
 
 ### Semakan sebelum naik taraf
 

@@ -269,6 +269,31 @@ EMAIL_TIMEOUT = 10
 # Hantar juga e-mel untuk notifikasi dalam sistem.
 NOTIFICATIONS_EMAIL = os.environ.get("DJANGO_NOTIFICATIONS_EMAIL", "0") == "1"
 
+# Produksi mesti guna SMTP yang lengkap, supaya e-mel set semula berfungsi.
+# Jika tidak lengkap, aplikasi berhenti pada permulaan dengan mesej jelas.
+if not DEBUG:
+    _smtp_backend = "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_BACKEND == _smtp_backend:
+        _hilang = []
+        if not EMAIL_HOST:
+            _hilang.append("DJANGO_EMAIL_HOST")
+        if not EMAIL_HOST_USER:
+            _hilang.append("DJANGO_EMAIL_USER")
+        if not EMAIL_HOST_PASSWORD:
+            _hilang.append("DJANGO_EMAIL_PASSWORD")
+        if not DEFAULT_FROM_EMAIL or DEFAULT_FROM_EMAIL.endswith("@localhost"):
+            _hilang.append("DJANGO_DEFAULT_FROM_EMAIL (alamat penghantar sebenar)")
+        if _hilang:
+            raise ImproperlyConfigured(
+                "Tetapan SMTP produksi tidak lengkap: " + ", ".join(_hilang) + ". "
+                "Isi nilai ini dalam .env pelayan, contoh lihat .env.example."
+            )
+    elif EMAIL_BACKEND.endswith("console.EmailBackend"):
+        raise ImproperlyConfigured(
+            "Produksi tidak boleh guna console email backend. "
+            "Tetapkan DJANGO_EMAIL_BACKEND kepada SMTP atau inbox ujian."
+        )
+
 # Tetapan keselamatan produksi. Pembangunan (DEBUG=1) tidak terjejas.
 if not DEBUG:
     # ALLOWED_HOSTS=* ditolak secara senyap dalam tetapan lalai supaya
