@@ -2,7 +2,7 @@ import csv
 from datetime import date, datetime
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, PasswordResetView
+from django.contrib.auth.views import LoginView, PasswordResetConfirmView, PasswordResetView
 from django.db.models import Count, F, Sum
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 import json
@@ -13,11 +13,12 @@ from django.views.decorators.http import require_POST
 from .models import Department, Employee, LeaveRequest, Attendance, Payroll, Claim, Bonus, UserPreference
 from .forms import DepartmentForm, EmployeeForm, LeaveRequestForm, AttendanceForm, PayrollGenerateForm, PayrollEditForm, ClaimForm, BonusForm
 from .login_throttle import (
-    kosongkan_gagal, minit_sekatan, minit_sekatan_reset, rekod_gagal, rekod_reset,
+    ip_peminta, kosongkan_gagal, minit_sekatan, minit_sekatan_confirm,
+    minit_sekatan_reset, rekod_confirm, rekod_gagal, rekod_reset,
 )
 from .payroll import calculate_payroll
 from ess.models import EmployeeProfile
-from governance.models import DepartmentManager
+from governance.models import AuditLog, DepartmentManager
 
 
 def has_admin_access(user):
@@ -74,7 +75,32 @@ class HrmsPasswordResetView(PasswordResetView):
 
     def form_valid(self, form):
         rekod_reset(self.request)
+        try:
+            AuditLog.objects.create(
+                user=None,
+                action="create",
+                model_name="Permintaan Set Semula Kata Laluan",
+                description=f"E-mel: {form.cleaned_data.get('email', '')}",
+                ip_address=ip_peminta(self.request),
+            )
+        except Exception:
+            pass
         return super().form_valid(form)
+
+
+class HrmsPasswordResetConfirmView(PasswordResetConfirmView):
+    """Tetapkan kata laluan baharu, dengan had cubaan bagi setiap IP."""
+    template_name = "core/password_reset_confirm.html"
+
+    def post(self, request, *args, **kwargs):
+        minit = minit_sekatan_confirm(request)
+        if minit:
+            form = self.get_form()
+            return self.render_to_response(
+                self.get_context_data(form=form, sekat_minit=minit), status=429
+            )
+        rekod_confirm(request)
+        return super().post(request, *args, **kwargs)
 
 
 @login_required

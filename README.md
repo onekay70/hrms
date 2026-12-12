@@ -199,6 +199,8 @@ DJANGO_NOTIFICATIONS_EMAIL=1          # hantar e-mel untuk notifikasi
 
 Untuk ujian tanpa SMTP, set `DJANGO_EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` atau `...locmem.EmailBackend`.
 
+Had cubaan juga dikenakan pada borang kata laluan baharu (`/set-semula/<uidb64>/<token>/`). Rekod lama dibersihkan dengan `python manage.py cleanup_throttle` (jalankan sekali sehari melalui cron).
+
 ### Semakan sebelum naik taraf
 
 ```bash

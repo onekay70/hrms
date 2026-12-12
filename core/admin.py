@@ -3,7 +3,7 @@ from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, User
 from unfold.admin import ModelAdmin
-from .models import Department, Employee, LeaveRequest, Attendance, Payroll, PayrollSettings, ClaimType, Claim, Bonus, LoginFailure, PasswordResetRequest, UserPreference
+from .models import Department, Employee, LeaveRequest, Attendance, Payroll, PayrollSettings, ClaimType, Claim, Bonus, LoginFailure, PasswordResetConfirmAttempt, PasswordResetRequest, UserPreference
 
 admin.site.register(Department, ModelAdmin)
 admin.site.register(Employee, ModelAdmin)
@@ -63,6 +63,18 @@ class LoginFailureAdmin(ModelAdmin):
 @admin.register(PasswordResetRequest)
 class PasswordResetRequestAdmin(ModelAdmin):
     """Rekod permintaan set semula. Hanya untuk dibaca."""
+    list_display = ("ip", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("ip",)
+    date_hierarchy = "created_at"
+
+    def has_add_permission(self, request): return False
+    def has_change_permission(self, request, obj=None): return False
+
+
+@admin.register(PasswordResetConfirmAttempt)
+class PasswordResetConfirmAttemptAdmin(ModelAdmin):
+    """Rekod cubaan tetapkan kata laluan baharu. Hanya untuk dibaca."""
     list_display = ("ip", "created_at")
     list_filter = ("created_at",)
     search_fields = ("ip",)

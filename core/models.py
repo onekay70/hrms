@@ -21,7 +21,7 @@ class Employee(models.Model):
     emp_no = models.CharField(max_length=20, unique=True)
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
-    email = models.EmailField(unique=True)
+    email = models.EmailField()
     phone = models.CharField(max_length=30, blank=True)
     department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True, related_name="employees")
     job_title = models.CharField(max_length=100)
@@ -223,6 +223,17 @@ class PasswordResetRequest(models.Model):
     class Meta:
         verbose_name = "Permintaan Set Semula Kata Laluan"
         verbose_name_plural = "Permintaan Set Semula Kata Laluan"
+        indexes = [models.Index(fields=["ip", "created_at"])]
+    def __str__(self): return f"{self.ip} - {self.created_at:%d/%m/%Y %H:%M}"
+
+
+class PasswordResetConfirmAttempt(models.Model):
+    """Cubaan tetapkan kata laluan baharu. Dipakai untuk had cubaan."""
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    class Meta:
+        verbose_name = "Cubaan Tetapkan Kata Laluan Baharu"
+        verbose_name_plural = "Cubaan Tetapkan Kata Laluan Baharu"
         indexes = [models.Index(fields=["ip", "created_at"])]
     def __str__(self): return f"{self.ip} - {self.created_at:%d/%m/%Y %H:%M}"
 

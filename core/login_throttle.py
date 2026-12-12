@@ -10,7 +10,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
 
-from .models import LoginFailure, PasswordResetRequest
+from .models import LoginFailure, PasswordResetConfirmAttempt, PasswordResetRequest
 
 TETAPAN_MINIT = 15  # Tempoh kiraan dan tempoh sekat.
 HAD_PENGGUNA = 5  # Cubaan gagal bagi satu nama pengguna dari satu IP.
@@ -50,6 +50,7 @@ def _buang_lama():
     lama = timezone.now() - timedelta(days=SIMPAN_HARI)
     LoginFailure.objects.filter(created_at__lt=lama).delete()
     PasswordResetRequest.objects.filter(created_at__lt=lama).delete()
+    PasswordResetConfirmAttempt.objects.filter(created_at__lt=lama).delete()
 
 
 def minit_sekatan(request):
@@ -98,4 +99,22 @@ def minit_sekatan_reset(request):
 def rekod_reset(request):
     """Simpan satu permintaan set semula dan buang baris lama."""
     PasswordResetRequest.objects.create(ip=ip_peminta(request))
+    _buang_lama()
+
+
+def minit_sekatan_confirm(request):
+    """Pulangkan minit sekat jika IP ini terlalu banyak tetapkan kata laluan baharu."""
+    ip = ip_peminta(request)
+    if not ip:
+        return None
+    baris = PasswordResetConfirmAttempt.objects.filter(ip=ip, created_at__gte=_sejak())
+    if baris.count() >= HAD_RESET:
+        tertua = baris.order_by("created_at").values_list("created_at", flat=True).first()
+        return _minit_tinggal(tertua)
+    return None
+
+
+def rekod_confirm(request):
+    """Simpan satu cubaan tetapkan kata laluan baharu dan buang baris lama."""
+    PasswordResetConfirmAttempt.objects.create(ip=ip_peminta(request))
     _buang_lama()
