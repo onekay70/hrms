@@ -4,7 +4,7 @@ Sistem pengurusan sumber manusia (HRMS) berasaskan Django. Antara muka dalam Bah
 
 ## Keperluan
 
-- Python 3.12 atau lebih baru
+- Python 3.13 atau lebih baru (`django-unfold` 0.112 mahu 3.13+)
 - Django 5.x
 - `reportlab` (PDF slip gaji)
 - `openpyxl` (import pukal)
