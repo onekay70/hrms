@@ -227,6 +227,17 @@ tail -20 logs/cleanup_throttle.log
 Jika pelayan sudah ada crontab, jangan timpa. Gabung baris cron secara manual.
 Skrip guna `venv/bin/python` jika wujud, jika tidak `python3`. Output setiap jalanan ditambah ke `logs/cleanup_throttle.log`.
 
+Pada macOS, jangan guna cron. Daemon cron tidak berjalan dan `crontab` boleh gagal. Guna launchd:
+
+```bash
+scripts/launchd/install.sh          # pasang job harian pukul 03:00
+scripts/launchd/install.sh status   # semak job aktif dan jadual
+scripts/launchd/install.sh run      # jalankan sekarang untuk ujian
+scripts/launchd/install.sh remove   # buang job
+```
+
+Pemasang menulis `~/Library/LaunchAgents/com.samara.hrms.cleanup-throttle.plist` dan memuatnya dengan `launchctl`. Job berjalan semasa anda log masuk. Jika mesin tidur pada 03:00, job berjalan bila mesin bangun. Log: `logs/cleanup_throttle.log` dan `logs/cleanup_throttle.launchd.log`.
+
 ### Semakan sebelum naik taraf
 
 ```bash
