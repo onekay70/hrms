@@ -6,7 +6,9 @@
         <div class="card-body">
             <h1>HRMS</h1>
             <p class="muted">Sistem pengurusan sumber manusia</p>
-            {% if form.errors %}
+            {% if sekat_minit %}
+            <div class="alert alert-warning" role="alert">Terlalu banyak cubaan log masuk. Sila cuba lagi dalam {{ sekat_minit }} minit.</div>
+            {% elif form.errors %}
             <div class="alert alert-danger" role="alert">Nama pengguna atau kata laluan tidak betul. Sila cuba lagi.</div>
             {% endif %}
             <form method="post">
@@ -21,6 +23,7 @@
                 </div>
                 <button class="btn btn-primary w-100" type="submit">Login</button>
             </form>
+            <p class="small mt-3 mb-0"><a href="{% url 'password_reset' %}">Lupa kata laluan?</a></p>
         </div>
     </div>
 </div>

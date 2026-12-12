@@ -214,3 +214,15 @@ class UserPreference(models.Model):
         verbose_name = "Keutamaan Pengguna"
         verbose_name_plural = "Keutamaan Pengguna"
     def __str__(self): return f"{self.user} - {self.theme or 'ikut sistem'}"
+
+
+class LoginFailure(models.Model):
+    """Cubaan log masuk yang gagal. Dipakai untuk had cubaan."""
+    username = models.CharField(max_length=150)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    class Meta:
+        verbose_name = "Cubaan Log Masuk Gagal"
+        verbose_name_plural = "Cubaan Log Masuk Gagal"
+        indexes = [models.Index(fields=["username", "created_at"]), models.Index(fields=["ip", "created_at"])]
+    def __str__(self): return f"{self.username} - {self.ip} - {self.created_at:%d/%m/%Y %H:%M}"

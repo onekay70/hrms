@@ -93,6 +93,8 @@ Satu pengguna mempunyai satu peranan portal (`UserRole`). Selepas log masuk, `is
 
 Tema portal disimpan pada akaun pengguna (`core.UserPreference`), jadi pilihan tema kekal apabila pengguna log masuk pada peranti lain. Tanpa pilihan pada akaun, tema diambil dari `localStorage` pelayar.
 
+Log masuk disekat sementara selepas 5 cubaan gagal bagi nama pengguna yang sama dari satu IP, atau 20 cubaan gagal dari satu IP dalam 15 minit (`core.LoginFailure`). Pengguna boleh set semula kata laluan melalui `/lupa-kata-laluan/`; pautan dihantar ke e-mel akaun. Dalam pembangunan, e-mel dicetak ke konsol. Di produksi, tetapkan `DJANGO_EMAIL_*` untuk SMTP.
+
 ## Laluan utama
 
 `/` dashboard, `/ess/` portal pekerja, `/employees/`, `/leaves/` kelulusan cuti, `/leave/my/` cuti khas, `/leave/approvals/`, `/leave/carry-forward/`, `/payslips/`, `/statutory/`, `/import/`, `/documents/`, `/onboarding/`, `/offboarding/`, `/appraisals/`, `/reports/`, `/governance/managers/`, `/governance/audit/`, `/rbac/`, `/notifications/`, `/admin/`.

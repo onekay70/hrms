@@ -28,7 +28,8 @@ MODULE_MAP = {m["code"]: m for m in MODULES}
 
 SELF_SERVICE = ("/ess/", "/documents/my/", "/onboarding/my/", "/offboarding/my/", "/appraisals/my/",
                 "/payslips/my/", "/notifications/", "/leave/my/")
-EXEMPT = ("/login/", "/logout/", "/theme/", "/static/", "/media/", "/rbac/")
+EXEMPT = ("/login/", "/logout/", "/theme/", "/lupa-kata-laluan/", "/set-semula/",
+          "/static/", "/media/", "/rbac/")
 EXACT_RULES = {"/": "dashboard", "/dashboard/": "dashboard", "/employees/": "employee_list"}
 PREFIX_RULES = [
     ("/employees/", "employee_records"), ("/departments/", "departments"), ("/attendance/", "attendance"),

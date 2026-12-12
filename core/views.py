@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .models import Department, Employee, LeaveRequest, Attendance, Payroll, Claim, Bonus, UserPreference
 from .forms import DepartmentForm, EmployeeForm, LeaveRequestForm, AttendanceForm, PayrollGenerateForm, PayrollEditForm, ClaimForm, BonusForm
+from .login_throttle import kosongkan_gagal, minit_sekatan, rekod_gagal
 from .payroll import calculate_payroll
 from ess.models import EmployeeProfile
 from governance.models import DepartmentManager
@@ -33,6 +34,24 @@ class HrmsLoginView(LoginView):
         if url and url != self.request.path:
             return url
         return "/admin/" if has_admin_access(self.request.user) else reverse("dashboard")
+
+    def post(self, request, *args, **kwargs):
+        # Sekat sebelum semak kata laluan, supaya cubaan teka berhenti di sini.
+        minit = minit_sekatan(request)
+        if minit:
+            form = self.get_form()
+            return self.render_to_response(
+                self.get_context_data(form=form, sekat_minit=minit), status=429
+            )
+        return super().post(request, *args, **kwargs)
+
+    def form_invalid(self, form):
+        rekod_gagal(self.request)
+        return super().form_invalid(form)
+
+    def form_valid(self, form):
+        kosongkan_gagal(self.request)
+        return super().form_valid(form)
 
 
 @login_required
