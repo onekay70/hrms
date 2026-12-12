@@ -3,7 +3,7 @@ from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, User
 from unfold.admin import ModelAdmin
-from .models import Department, Employee, LeaveRequest, Attendance, Payroll, PayrollSettings, ClaimType, Claim, Bonus
+from .models import Department, Employee, LeaveRequest, Attendance, Payroll, PayrollSettings, ClaimType, Claim, Bonus, LoginFailure, UserPreference
 
 admin.site.register(Department, ModelAdmin)
 admin.site.register(Employee, ModelAdmin)
@@ -39,3 +39,22 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
 @admin.register(Group)
 class GroupAdmin(BaseGroupAdmin, ModelAdmin):
     pass
+
+
+@admin.register(UserPreference)
+class UserPreferenceAdmin(ModelAdmin):
+    list_display = ("user", "theme")
+    list_filter = ("theme",)
+    search_fields = ("user__username", "user__email")
+
+
+@admin.register(LoginFailure)
+class LoginFailureAdmin(ModelAdmin):
+    """Rekod cubaan gagal. Hanya untuk dibaca, bukan untuk diedit."""
+    list_display = ("username", "ip", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("username", "ip")
+    date_hierarchy = "created_at"
+
+    def has_add_permission(self, request): return False
+    def has_change_permission(self, request, obj=None): return False
