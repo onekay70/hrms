@@ -7,7 +7,7 @@ Kiraan bermula semula selepas log masuk berjaya atau selepas tempoh tamat.
 from datetime import timedelta
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -24,11 +24,12 @@ class LoginThrottleTests(TestCase):
             username="pengguna-had", password=PASSWORD
         )
 
-    def _cuba(self, password, username="pengguna-had", ip="127.0.0.1"):
+    def _cuba(self, password, username="pengguna-had", ip="127.0.0.1", **header):
         return self.client.post(
             reverse("login"),
             {"username": username, "password": password},
             REMOTE_ADDR=ip,
+            **header,
         )
 
     def _gagal(self, kali=HAD_PENGGUNA, ip="127.0.0.1"):
@@ -73,6 +74,23 @@ class LoginThrottleTests(TestCase):
             self._cuba("kata-laluan-salah", username=f"teka-{i}")
         response = self._cuba(PASSWORD)
         self.assertEqual(response.status_code, 429)
+
+    def test_header_proksi_diabaikan_secara_lalai(self):
+        for i in range(HAD_PENGGUNA):
+            self._cuba(
+                "kata-laluan-salah", HTTP_X_FORWARDED_FOR=f"203.0.113.{i}"
+            )
+        response = self._cuba(PASSWORD)
+        self.assertEqual(response.status_code, 429)
+
+    @override_settings(TRUST_X_FORWARDED_FOR=True)
+    def test_ip_proksi_dipakai_bila_dipercayai(self):
+        for _ in range(HAD_PENGGUNA):
+            self._cuba("kata-laluan-salah", HTTP_X_FORWARDED_FOR="203.0.113.7")
+        sesak = self._cuba(PASSWORD, HTTP_X_FORWARDED_FOR="203.0.113.7")
+        bebas = self._cuba(PASSWORD, HTTP_X_FORWARDED_FOR="198.51.100.4")
+        self.assertEqual(sesak.status_code, 429)
+        self.assertEqual(bebas.status_code, 302)
 
     def test_mesej_ralat_masih_umum(self):
         response = self._cuba("kata-laluan-salah")

@@ -216,6 +216,17 @@ class UserPreference(models.Model):
     def __str__(self): return f"{self.user} - {self.theme or 'ikut sistem'}"
 
 
+class PasswordResetRequest(models.Model):
+    """Permintaan set semula kata laluan. Dipakai untuk had permintaan."""
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    class Meta:
+        verbose_name = "Permintaan Set Semula Kata Laluan"
+        verbose_name_plural = "Permintaan Set Semula Kata Laluan"
+        indexes = [models.Index(fields=["ip", "created_at"])]
+    def __str__(self): return f"{self.ip} - {self.created_at:%d/%m/%Y %H:%M}"
+
+
 class LoginFailure(models.Model):
     """Cubaan log masuk yang gagal. Dipakai untuk had cubaan."""
     username = models.CharField(max_length=150)

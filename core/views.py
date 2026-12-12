@@ -2,17 +2,19 @@ import csv
 from datetime import date, datetime
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordResetView
 from django.db.models import Count, F, Sum
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 import json
 from django.shortcuts import render, redirect, get_object_or_404
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .models import Department, Employee, LeaveRequest, Attendance, Payroll, Claim, Bonus, UserPreference
 from .forms import DepartmentForm, EmployeeForm, LeaveRequestForm, AttendanceForm, PayrollGenerateForm, PayrollEditForm, ClaimForm, BonusForm
-from .login_throttle import kosongkan_gagal, minit_sekatan, rekod_gagal
+from .login_throttle import (
+    kosongkan_gagal, minit_sekatan, minit_sekatan_reset, rekod_gagal, rekod_reset,
+)
 from .payroll import calculate_payroll
 from ess.models import EmployeeProfile
 from governance.models import DepartmentManager
@@ -51,6 +53,27 @@ class HrmsLoginView(LoginView):
 
     def form_valid(self, form):
         kosongkan_gagal(self.request)
+        return super().form_valid(form)
+
+
+class HrmsPasswordResetView(PasswordResetView):
+    """Hantar pautan set semula, dengan had permintaan bagi setiap IP."""
+    template_name = "core/password_reset_form.html"
+    email_template_name = "core/password_reset_email.txt"
+    subject_template_name = "core/password_reset_subject.txt"
+    success_url = reverse_lazy("password_reset_done")
+
+    def post(self, request, *args, **kwargs):
+        minit = minit_sekatan_reset(request)
+        if minit:
+            form = self.get_form()
+            return self.render_to_response(
+                self.get_context_data(form=form, sekat_minit=minit), status=429
+            )
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        rekod_reset(self.request)
         return super().form_valid(form)
 
 

@@ -48,6 +48,11 @@ CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
 ]
 
+# Tetapkan 1 hanya bila pelayan berada di belakang proksi yang menulis
+# X-Forwarded-For. Jika tidak, IP pelanggan dipakai supaya nilai palsu
+# tidak boleh melangkau had cubaan log masuk.
+TRUST_X_FORWARDED_FOR = os.environ.get("DJANGO_TRUST_X_FORWARDED_FOR", "0") == "1"
+
 INSTALLED_APPS = [
     "unfold",  # tema panel admin; mesti sebelum django.contrib.admin
     "django.contrib.admin",

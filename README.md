@@ -95,6 +95,10 @@ Tema portal disimpan pada akaun pengguna (`core.UserPreference`), jadi pilihan t
 
 Log masuk disekat sementara selepas 5 cubaan gagal bagi nama pengguna yang sama dari satu IP, atau 20 cubaan gagal dari satu IP dalam 15 minit (`core.LoginFailure`). Pengguna boleh set semula kata laluan melalui `/lupa-kata-laluan/`; pautan dihantar ke e-mel akaun. Dalam pembangunan, e-mel dicetak ke konsol. Di produksi, tetapkan `DJANGO_EMAIL_*` untuk SMTP.
 
+Permintaan set semula kata laluan dihadkan kepada 5 kali bagi satu IP dalam 15 minit (`core.PasswordResetRequest`).
+
+Alamat IP diambil dari `REMOTE_ADDR`. Tetapkan `DJANGO_TRUST_X_FORWARDED_FOR=1` hanya jika pelayan berada di belakang proksi, supaya had dikira ikut IP pelanggan dan bukan IP proksi.
+
 ## Laluan utama
 
 `/` dashboard, `/ess/` portal pekerja, `/employees/`, `/leaves/` kelulusan cuti, `/leave/my/` cuti khas, `/leave/approvals/`, `/leave/carry-forward/`, `/payslips/`, `/statutory/`, `/import/`, `/documents/`, `/onboarding/`, `/offboarding/`, `/appraisals/`, `/reports/`, `/governance/managers/`, `/governance/audit/`, `/rbac/`, `/notifications/`, `/admin/`.

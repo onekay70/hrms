@@ -1,11 +1,16 @@
 """Ujian set semula kata laluan melalui e-mel."""
 
 import re
+from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
+
+from .login_throttle import HAD_RESET, TETAPAN_MINIT
+from .models import PasswordResetRequest
 
 PASSWORD_LAMA = "ujian-lupa-lama"
 PASSWORD_BAHARU = "kata-laluan-baharu-2026"
@@ -60,3 +65,36 @@ class PasswordResetTests(TestCase):
         self.assertTrue(
             self.client.login(username="pengguna-lupa", password=PASSWORD_BAHARU)
         )
+
+
+class PasswordResetThrottleTests(TestCase):
+    """Had permintaan set semula, supaya e-mel tidak boleh dihantar berulang."""
+
+    def _minta(self, ip="127.0.0.1"):
+        return self.client.post(
+            reverse("password_reset"),
+            {"email": "tiada@contoh.my"},
+            REMOTE_ADDR=ip,
+        )
+
+    def test_sekat_selepas_had_permintaan(self):
+        for _ in range(HAD_RESET):
+            self._minta()
+        response = self._minta()
+        self.assertEqual(response.status_code, 429)
+        self.assertContains(
+            response, "Terlalu banyak permintaan set semula", status_code=429
+        )
+
+    def test_ip_lain_tidak_terkesan(self):
+        for _ in range(HAD_RESET):
+            self._minta()
+        self.assertEqual(self._minta(ip="10.0.0.9").status_code, 302)
+
+    def test_permintaan_lama_tidak_menyekat(self):
+        for _ in range(HAD_RESET):
+            self._minta()
+        PasswordResetRequest.objects.update(
+            created_at=timezone.now() - timedelta(minutes=TETAPAN_MINIT + 1)
+        )
+        self.assertEqual(self._minta().status_code, 302)
