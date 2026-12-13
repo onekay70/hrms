@@ -1,3 +1,5 @@
+import re
+
 LEVELS = {"employee": 0, "manager": 1, "hr": 2}
 LEVEL_LABELS = {"employee": "Pekerja", "manager": "Manager", "hr": "HR"}
 BASE_GROUPS = {"hr": "HR Admin", "manager": "Manager", "employee": "Employee"}
@@ -28,6 +30,11 @@ MODULE_MAP = {m["code"]: m for m in MODULES}
 
 SELF_SERVICE = ("/ess/", "/documents/my/", "/onboarding/my/", "/offboarding/my/", "/appraisals/my/",
                 "/payslips/my/", "/notifications/", "/leave/my/")
+# Laluan dokumen milik sendiri. View menyemak pemilikan dan dokumen sulit sendiri.
+SELF_PATTERNS = (
+    r"^/documents/\d+/(download|sign)/$",
+    r"^/documents/versions/\d+/download/$",
+)
 EXEMPT = ("/login/", "/logout/", "/theme/", "/lupa-kata-laluan/", "/set-semula/",
           "/static/", "/media/", "/rbac/")
 EXACT_RULES = {"/": "dashboard", "/dashboard/": "dashboard", "/employees/": "employee_list"}
@@ -46,6 +53,8 @@ PREFIX_RULES = [
 def match(path):
     """Return ("exempt"|"self"|"module"|"unmapped", module_code or None)."""
     if any(path.startswith(p) for p in SELF_SERVICE):
+        return "self", None
+    if any(re.match(p, path) for p in SELF_PATTERNS):
         return "self", None
     if any(path.startswith(p) for p in EXEMPT):
         return "exempt", None
