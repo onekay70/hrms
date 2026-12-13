@@ -23,6 +23,7 @@ def snapshot(instance):
             # FieldFile (contoh: resit claim) tidak boleh JSON. Simpan nama fail sahaja.
             value = str(getattr(value, "name", "") or "")
         data[field.name] = value
+    return data
 
 
 def write_log(instance, action, old_values=None, new_values=None):
@@ -43,8 +44,16 @@ def write_log(instance, action, old_values=None, new_values=None):
 
 @receiver(pre_save)
 def audit_pre_save(sender, instance, **kwargs):
-    if sender in AUDITED_MODELS and instance.pk:
-        instance._audit_old_values = snapshot(instance)
+    if sender not in AUDITED_MODELS or not instance.pk:
+        return
+    # Baca nilai lama dari pangkalan data. Snapshot instance sendiri
+    # akan sama dengan nilai baru kerana objek sudah diubah.
+    try:
+        old_instance = sender.objects.get(pk=instance.pk)
+    except sender.DoesNotExist:
+        instance._audit_old_values = {}
+        return
+    instance._audit_old_values = snapshot(old_instance)
 
 
 @receiver(post_save)
