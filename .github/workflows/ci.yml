@@ -14,6 +14,31 @@ jobs:
     name: Ujian dan semakan migrasi
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    # Ujian core/test_views_db.py perlukan PostgreSQL. Servis ini
+    # menyediakan pangkalan data itu untuk ujian.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: hrms
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_DB_NAME: hrms
+      DJANGO_DB_USER: postgres
+      DJANGO_DB_PASSWORD: postgres
+      DJANGO_DB_HOST: 127.0.0.1
+      DJANGO_DB_PORT: "5432"
+
     steps:
       - name: Ambil kod
         uses: actions/checkout@v4
