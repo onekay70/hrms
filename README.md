@@ -1,5 +1,7 @@
 # HRMS Django
 
+[![CI](https://github.com/onekay70/hrms/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/onekay70/hrms/actions/workflows/ci.yml)
+
 Sistem pengurusan sumber manusia (HRMS) berasaskan Django. Antara muka dalam Bahasa Melayu.
 
 ## Keperluan
