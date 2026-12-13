@@ -435,29 +435,60 @@ sudo nginx -t && sudo systemctl reload nginx
 
 Semak dari luar: `curl -I https://hrms.domain-anda.com/login/` pulang `200` atau `302`.
 
-### 9. Cron sandaran pg_dump
+### 9. Sandaran pg_dump berkala
+
+Jalur sandaran dalam projek ini diuji pada macOS dan Linux. Skrip yang sama dipakai oleh launchd (macOS) dan cron (Linux). Fail sandaran ditulis ke `backups/` dalam projek; folder itu masuk gitignore kerana mengandungi data peribadi pekerja.
+
+#### macOS (launchd, mesin ini)
 
 ```bash
-sudo mkdir -p /var/backups/hrms && sudo chown hrms:hrms /var/backups/hrms
-sudo crontab -u hrms -e
+scripts/launchd/backup-install.sh          # pasang job harian pukul 02:00
+scripts/launchd/backup-install.sh status   # semak job dan jadual
+scripts/launchd/backup-install.sh run      # jalankan sekarang untuk ujian
+scripts/launchd/backup-install.sh remove   # buang job
 ```
 
-Tambah dua baris ini. `\%` perlu kerana cron mentafsir `%` sebagai baris baru:
+Pemasang menulis `~/Library/LaunchAgents/com.samara.hrms.backup.plist` dan memuatnya dengan `launchctl`. Skrip sendiri menulis ke `logs/backup.log` dan `backups/hrms-YYYY-MM-DD.dump`. Jika mesin tidur pada 02:00, job berjalan bila mesin bangun.
+
+#### Linux (cron)
+
+Baris cron dalam `scripts/cron/hrms.cron`:
 
 ```cron
-# Sandaran harian pukul 02:00
-0 2 * * * cd /srv/hrms && set -a && . ./.env && set +a && PGPASSWORD="$DJANGO_DB_PASSWORD" pg_dump -h "$DJANGO_DB_HOST" -U "$DJANGO_DB_USER" -Fc "$DJANGO_DB_NAME" > /var/backups/hrms/hrms-$(date +\%F).dump 2>> /srv/hrms/logs/backup.log
+0 2 * * * /path/ke/hrms_django/scripts/db/backup.sh
 ```
 
-Semak selepas satu malam, atau jalankan baris itu sekali secara manual: fail `.dump` muncul dalam `/var/backups/hrms/`.
-
-Uji pulih pada pangkalan data sementara:
+Ganti `/path/ke/hrms_django` dengan laluan projek sebenar, kemudian pasang:
 
 ```bash
-cd /srv/hrms && sudo -u hrms ./scripts/db/test-backup-restore.sh
+crontab scripts/cron/hrms.cron
+crontab -l
 ```
 
-Salinan sandaran mesti disimpan juga di mesin lain. Fail sandaran mengandungi data peribadi pekerja.
+#### Semak selepas satu jalanan
+
+```bash
+ls -lh backups/
+tail -5 logs/backup.log
+pg_restore -l backups/hrms-$(date +%F).dump | head
+```
+
+Log mesti tunjuk baris `OK` dan `pg_restore -l` mesti senaraikan isi sandaran. Uji pulih pada pangkalan data sementara:
+
+```bash
+./scripts/db/test-backup-restore.sh
+```
+
+#### Salinan luar pelayan — belum ditetapkan
+
+Tiada destinasi luar pelayan ditetapkan buat masa ini kerana tiada pemacu luar, NAS atau pelayan lain dikenal pasti pada mesin ini. Bila ada destinasi, salin fail dari `backups/` ke sana dan sahkan saiz dan checksum sepadan:
+
+```bash
+rsync -av backups/ /Volumes/NAMA_PEMACU/hrms-backups/
+shasum -a 256 backups/hrms-$(date +%F).dump
+```
+
+Jangan masukkan fail `.dump` ke dalam git. Fail sandaran mengandungi data peribadi pekerja.
 
 ### 10. Cron cleanup_throttle
 

@@ -118,6 +118,25 @@ pg_restore -h 127.0.0.1 -U hrms_app -d hrms --clean --if-exists hrms-2026-12-10.
 
 Letak arahan `pg_dump` dalam cron harian dan simpan salinan di luar mesin ini.
 
+### Sandaran berkala (skrip projek)
+
+Skrip sandaran rasmi ialah `scripts/db/backup.sh`. Ia baca `.env`, cari `pg_dump`, tulis fail `backups/hrms-YYYY-MM-DD.dump` dalam projek, dan log ke `logs/backup.log`. Folder `backups/` masuk gitignore kerana sandaran mengandungi data peribadi pekerja. Sandaran lebih lama daripada 30 hari dipadam; tukar dengan `HRMS_BACKUP_RETENTION_DAYS`.
+
+Pasang jadual ikut sistem operasi:
+
+- macOS: `scripts/launchd/backup-install.sh` pasang job launchd pukul 02:00 (`com.samara.hrms.backup`). Guna `status`, `run` dan `remove` untuk semak, uji sekarang, dan buang.
+- Linux: baris `0 2 * * * /path/ke/hrms_django/scripts/db/backup.sh` dalam `scripts/cron/hrms.cron`.
+
+Salinan di luar pelayan belum ditetapkan kerana tiada pemacu luar, NAS atau pelayan lain dikenal pasti pada mesin ini. Bila ada destinasi, salin fail dari `backups/` ke sana dengan `rsync` dan sahkan checksum dengan `shasum -a 256`. Jangan masukkan fail `.dump` ke dalam git.
+
+Semak satu jalanan:
+
+```bash
+ls -lh backups/
+tail -5 logs/backup.log
+pg_restore -l backups/hrms-$(date +%F).dump | head
+```
+
 ## Uji sandaran dan pulih
 
 Skrip `scripts/db/test-backup-restore.sh` uji sandaran dan pulih tanpa ganggu pangkalan data sebenar.

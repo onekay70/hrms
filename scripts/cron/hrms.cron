@@ -2,5 +2,10 @@
 # Pasang dengan: crontab scripts/cron/hrms.cron
 # (Jika sudah ada crontab, gabung baris ini secara manual, jangan timpa.)
 
+# Sandaran pg_dump setiap hari pukul 02:00. FAIL ditulis ke backups/
+# dalam projek dan log ke logs/backup.log. Salinan luar pelayan:
+# salin fail dari backups/ ke pemacu luar, NAS atau pelayan lain.
+0 2 * * * /path/ke/hrms_django/scripts/db/backup.sh
+
 # Jalankan cleanup_throttle setiap hari pukul 03:00 waktu pelayan.
 0 3 * * * /path/ke/hrms_django/scripts/cleanup_throttle.sh
