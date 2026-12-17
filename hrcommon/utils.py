@@ -11,7 +11,10 @@ def dec(obj, name, default="0"):
     try:
         return Decimal(str(default if value is None else value))
     except (InvalidOperation, ValueError):
-        return Decimal(default)
+        try:
+            return Decimal(str(default))
+        except (InvalidOperation, ValueError):
+            return Decimal("0")
 
 
 def is_hr(user):
