@@ -127,7 +127,28 @@ Pasang jadual ikut sistem operasi:
 - macOS: `scripts/launchd/backup-install.sh` pasang job launchd pukul 02:00 (`com.samara.hrms.backup`). Guna `status`, `run` dan `remove` untuk semak, uji sekarang, dan buang.
 - Linux: baris `0 2 * * * /path/ke/hrms_django/scripts/db/backup.sh` dalam `scripts/cron/hrms.cron`.
 
-Salinan di luar pelayan belum ditetapkan kerana tiada pemacu luar, NAS atau pelayan lain dikenal pasti pada mesin ini. Bila ada destinasi, salin fail dari `backups/` ke sana dengan `rsync` dan sahkan checksum dengan `shasum -a 256`. Jangan masukkan fail `.dump` ke dalam git.
+### Salinan luar pelayan (pilihan)
+
+Tetapkan `HRMS_OFFSITE_DEST` dalam `.env` untuk salin folder `backups/` ke pemacu luar, NAS atau pelayan lain setiap kali sandaran berjalan. Skrip `backup.sh` buat salinan dengan `rsync --checksum --delete`, kemudian semak semula supaya tiada perbezaan. Fail checksum `*.sha256` turut disalin.
+
+Contoh dalam `.env`:
+
+```bash
+HRMS_OFFSITE_DEST=/Volumes/NAMA_PEMACU/hrms-backups
+# atau pelayan lain melalui SSH (mesti ada akses tanpa kata laluan):
+# HRMS_OFFSITE_DEST=hrms@pelayan-lain:/backup/hrms
+```
+
+Untuk pelayan jauh, sediakan kunci SSH tanpa kata laluan (contoh `ssh-copy-id hrms@pelayan-lain`) sebelum sandaran berjalan. Jika `rsync` gagal, skrip sandaran pulang gagal dan log ke `logs/backup.log`.
+
+Semakan manual:
+
+```bash
+HRMS_OFFSITE_DEST=/Volumes/NAMA_PEMACU/hrms-backups scripts/db/backup.sh
+rsync -a --checksum --dry-run backups/ /Volumes/NAMA_PEMACU/hrms-backups/
+```
+
+Jangan masukkan fail `.dump` ke dalam git. Fail sandaran mengandungi data peribadi pekerja.
 
 Semak satu jalanan:
 

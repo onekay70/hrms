@@ -479,14 +479,27 @@ Log mesti tunjuk baris `OK` dan `pg_restore -l` mesti senaraikan isi sandaran. U
 ./scripts/db/test-backup-restore.sh
 ```
 
-#### Salinan luar pelayan — belum ditetapkan
+#### Salinan luar pelayan
 
-Tiada destinasi luar pelayan ditetapkan buat masa ini kerana tiada pemacu luar, NAS atau pelayan lain dikenal pasti pada mesin ini. Bila ada destinasi, salin fail dari `backups/` ke sana dan sahkan saiz dan checksum sepadan:
+Tetapkan `HRMS_OFFSITE_DEST` dalam `.env`. Skrip `backup.sh` akan salin folder `backups/` ke destinasi itu setiap kali sandaran berjalan, dengan `rsync --checksum --delete`, kemudian semak semula supaya tiada perbezaan.
+
+Contoh:
 
 ```bash
-rsync -av backups/ /Volumes/NAMA_PEMACU/hrms-backups/
-shasum -a 256 backups/hrms-$(date +%F).dump
+# Pemacu luar atau NAS yang dipasang:
+HRMS_OFFSITE_DEST=/Volumes/NAMA_PEMACU/hrms-backups
+# atau pelayan lain melalui SSH (akses tanpa kata laluan mesti sedia):
+# HRMS_OFFSITE_DEST=hrms@pelayan-lain:/backup/hrms
 ```
+
+Semak selepas satu jalanan:
+
+```bash
+HRMS_OFFSITE_DEST=/Volumes/NAMA_PEMACU/hrms-backups scripts/db/backup.sh
+rsync -a --checksum --dry-run backups/ /Volumes/NAMA_PEMACU/hrms-backups/
+```
+
+Baris kedua mesti tiada output fail. Jika `rsync` gagal, skrip sandaran pulang gagal dan log ke `logs/backup.log`.
 
 Jangan masukkan fail `.dump` ke dalam git. Fail sandaran mengandungi data peribadi pekerja.
 
